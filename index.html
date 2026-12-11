@@ -21,6 +21,7 @@
       --accent-grad: linear-gradient(135deg, #6366f1 0%, #38bdf8 100%);
       --danger: #fb7185;
       --success: #34d399;
+      --warn: #fbbf24;
     }
 
     * { box-sizing: border-box; }
@@ -77,7 +78,7 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text-sub);
-      max-width: 190px;
+      max-width: 180px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -87,6 +88,7 @@
       display: flex;
       gap: 5px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .mini-btn {
@@ -101,10 +103,61 @@
     }
 
     .mini-btn:hover { border-color: var(--border-strong); }
+    .mini-btn.master-btn {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
 
-    .auth-box {
+    .auth-box, .pending-box {
       max-width: 390px;
       margin: 8px auto 0;
+    }
+
+    .pending-box {
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 16px 14px;
+    }
+
+    .pending-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--warn);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .pending-title {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .pending-desc {
+      margin: 0 0 12px;
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .pending-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .auth-notice {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      text-align: center;
+      margin: 0 0 10px;
+      line-height: 1.4;
     }
 
     .google-btn, .submit-btn {
@@ -180,28 +233,15 @@
       margin-bottom: 3px;
     }
 
-    .field input {
+    .field input, .field select {
       width: 100%;
       padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--text-main);
       outline: none;
-    }
-
-    .guest-link {
-      display: block;
-      width: 100%;
-      margin-top: 10px;
-      padding: 6px;
-      border: none;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 0.74rem;
-      cursor: pointer;
-      text-decoration: underline;
     }
 
     .action-bar {
@@ -312,6 +352,102 @@
       outline: none;
     }
 
+    .filter-check-block { margin-bottom: 6px; }
+
+    .filter-check-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .filter-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .filter-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 999px;
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+
+    .filter-check input { accent-color: #818cf8; margin: 0; }
+
+    .filter-check:has(input:checked) {
+      color: #ffffff;
+      background: var(--accent-grad);
+      border-color: transparent;
+    }
+
+    .filter-row2 {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .filter-row2 .filter-check-block { flex: 1; margin-bottom: 0; }
+
+    .filter-note {
+      font-size: 0.56rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .slot-passive-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+      justify-content: center;
+      min-height: 14px;
+    }
+
+    .slot-passive-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .slot-passive-toggle input {
+      accent-color: #818cf8;
+      margin: 0;
+      width: 11px;
+      height: 11px;
+    }
+
+    .slot-passive-toggle.off {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .modal-passive-off { opacity: 0.55; }
+
+    .passive-off-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .slot-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -322,15 +458,15 @@
     .slot-card {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 7px 3px;
+      padding: 6px 3px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 4px;
       background: var(--surface-soft);
-      min-height: 82px;
+      min-height: 98px;
     }
 
     .slot-card.has-chara {
@@ -339,17 +475,47 @@
     }
 
     .slot-label {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       color: var(--text-muted);
       font-weight: 700;
     }
 
+    .slot-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      display: none;
+      cursor: pointer;
+    }
+
+    .slot-avatar.visible {
+      display: block;
+    }
+
+    .slot-avatar-placeholder {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px dashed rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
     .slot-atk {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 800;
       color: var(--accent-2);
       background: rgba(56, 189, 248, 0.12);
-      padding: 2px 5px;
+      padding: 2px 4px;
       border-radius: 999px;
       white-space: nowrap;
       cursor: pointer;
@@ -398,12 +564,32 @@
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 11px;
-      padding: 7px 9px;
+      padding: 8px 10px;
       margin-bottom: 8px;
       display: none;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.7rem;
+    }
+
+    .compare-top-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.7rem;
+      gap: 6px;
+    }
+
+    .compare-sub-info {
+      font-size: 0.62rem;
+      color: var(--text-sub);
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .compare-legend {
+      font-size: 0.58rem;
+      color: var(--accent-2);
+      font-weight: 700;
     }
 
     .compare-header select {
@@ -471,44 +657,120 @@
 
     table.result-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
-      font-size: 0.68rem;
+      font-size: 0.6rem;
       text-align: center;
     }
 
     table.result-table th {
       background: rgba(99, 102, 241, 0.22);
       color: #e0e7ff;
-      padding: 6px 2px;
+      padding: 5px 1px;
       font-weight: 700;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     table.result-table td {
-      padding: 6px 2px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      padding: 5px 1px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    table.result-table th:first-child,
+    table.result-table td:first-child {
+      width: 25%;
+      text-align: left;
+      padding-left: 3px;
+      padding-right: 2px;
     }
 
     table.result-table tr:last-child td { border-bottom: none; }
 
     .chara-name-cell {
-      max-width: 84px;
-      padding-left: 4px !important;
-      padding-right: 4px !important;
-      font-size: 0.64rem;
+      font-size: 0.56rem;
       font-weight: 700;
       color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .chara-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .compare-pair-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .compare-pair-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow: hidden;
+      padding: 1px 2px;
+      border-radius: 4px;
+    }
+
+    .compare-pair-row.current-row {
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .compare-pair-row.target-row {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--text-sub);
+    }
+
+    .pair-badge {
+      font-size: 0.46rem;
+      font-weight: 800;
+      padding: 0 2px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .current-row .pair-badge {
+      background: rgba(129, 140, 248, 0.3);
+      color: #e0e7ff;
+    }
+
+    .target-row .pair-badge {
+      background: rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+    }
+
+    .table-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .chara-name-text {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      cursor: pointer;
-      text-align: left !important;
     }
 
-    .val-cell { color: #fef08a; font-weight: 800; }
-    .diff-pos { color: #fb7185; font-size: 0.56rem; font-weight: 700; display: block; }
-    .diff-neg { color: #38bdf8; font-size: 0.56rem; font-weight: 700; display: block; }
-    .diff-eq { color: var(--text-muted); font-size: 0.56rem; display: block; }
+    .val-cell {
+      color: #fef08a;
+      font-weight: 800;
+      font-size: 0.56rem;
+      line-height: 1.15;
+    }
+
+    .diff-pos { color: #fb7185; font-size: 0.48rem; font-weight: 700; display: block; line-height: 1.1; }
+    .diff-neg { color: #38bdf8; font-size: 0.48rem; font-weight: 700; display: block; line-height: 1.1; }
+    .diff-eq { color: var(--text-muted); font-size: 0.48rem; display: block; line-height: 1.1; }
 
     .empty-msg {
       text-align: center;
@@ -539,8 +801,24 @@
       padding: 16px 14px;
       border-radius: 18px;
       width: 100%;
-      max-width: 340px;
+      max-width: 360px;
+      max-height: 90dvh;
+      overflow-y: auto;
       text-align: center;
+    }
+
+    .modal-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      margin: 0 auto 8px;
+      display: none;
+    }
+
+    .modal-avatar.visible {
+      display: block;
     }
 
     .modal-name { font-size: 0.96rem; font-weight: 800; margin: 0; }
@@ -580,6 +858,14 @@
       font-size: 0.74rem;
       cursor: pointer;
       font-weight: 700;
+    }
+
+    .stat-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: left;
+      margin-bottom: 8px;
     }
 
     .slot-item-list {
@@ -648,13 +934,15 @@
     <div class="header-row">
       <h1 class="app-title">パッシブ計算</h1>
       <div class="top-actions">
-        <span class="user-chip" id="userChip">ゲスト</span>
-        <button type="button" class="mini-btn" id="reloadDataBtn">↻ 再読込</button>
-        <button type="button" class="mini-btn" id="authActionBtn">ログイン</button>
+        <span class="user-chip" id="userChip">未ログイン</span>
+        <button type="button" class="mini-btn master-btn" id="addCharaBtn" style="display: none;" onclick="openAddCharaModal()">＋ キャラ追加</button>
+        <button type="button" class="mini-btn" id="reloadDataBtn" style="display: none;">↻ 再読込</button>
+        <button type="button" class="mini-btn" id="authActionBtn" style="display: none;">ログアウト</button>
       </div>
     </div>
 
     <div id="authSection" class="auth-box">
+      <p class="auth-notice">利用するにはログインが必要です。</p>
       <button type="button" class="google-btn" id="googleLoginBtn">Googleアカウントで続行</button>
       <div class="divider">またはメールアドレス</div>
 
@@ -674,8 +962,19 @@
         </div>
         <button type="submit" class="submit-btn" id="submitAuthBtn">ログイン</button>
       </form>
+    </div>
 
-      <button type="button" class="guest-link" id="guestEnterBtn">ログインせずにゲストとして使う</button>
+    <div id="pendingSection" class="pending-box" style="display: none;">
+      <div class="pending-badge">承認待ち</div>
+      <h2 class="pending-title">利用承認をお待ちください</h2>
+      <p class="pending-desc">
+        アカウント登録を受け付けました。<br>
+        管理者の承認が完了すると計算画面を利用できるようになります。
+      </p>
+      <div class="pending-actions">
+        <button type="button" class="action-btn btn-load" id="recheckApprovalBtn">承認状態を確認</button>
+        <button type="button" class="action-btn btn-clear" id="pendingLogoutBtn">ログアウト</button>
+      </div>
     </div>
 
     <div id="calcSection" style="display: none;">
@@ -694,39 +993,37 @@
           <button type="button" class="reset-filter-btn" onclick="resetFilters()">条件リセット</button>
         </div>
 
-        <div class="filter-row">
-          <div class="filter-group">
-            <label>種族</label>
-            <select id="tribeFilter" onchange="updateAllSelects()">
-              <option value="すべて">すべて</option>
-              <option value="神族">神族</option>
-              <option value="魔神">魔神</option>
-              <option value="魔族">魔族</option>
-              <option value="異端">異端</option>
-              <option value="聖人">聖人</option>
-              <option value="飛天">飛天</option>
-              <option value="魔獣">魔獣</option>
-              <option value="聖獣">聖獣</option>
-              <option value="精霊">精霊</option>
-              <option value="鬼族">鬼族</option>
-            </select>
+        <div class="filter-check-block">
+          <span class="filter-check-label">種族（複数選択可）</span>
+          <div class="filter-checks" id="tribeFilterChecks">
+            <label class="filter-check"><input type="checkbox" value="神族" onchange="onFilterCheckChange()">神族</label>
+            <label class="filter-check"><input type="checkbox" value="魔神" onchange="onFilterCheckChange()">魔神</label>
+            <label class="filter-check"><input type="checkbox" value="魔族" onchange="onFilterCheckChange()">魔族</label>
+            <label class="filter-check"><input type="checkbox" value="異端" onchange="onFilterCheckChange()">異端</label>
+            <label class="filter-check"><input type="checkbox" value="聖人" onchange="onFilterCheckChange()">聖人</label>
+            <label class="filter-check"><input type="checkbox" value="飛天" onchange="onFilterCheckChange()">飛天</label>
+            <label class="filter-check"><input type="checkbox" value="魔獣" onchange="onFilterCheckChange()">魔獣</label>
+            <label class="filter-check"><input type="checkbox" value="聖獣" onchange="onFilterCheckChange()">聖獣</label>
+            <label class="filter-check"><input type="checkbox" value="精霊" onchange="onFilterCheckChange()">精霊</label>
+            <label class="filter-check"><input type="checkbox" value="鬼族" onchange="onFilterCheckChange()">鬼族</label>
           </div>
-          <div class="filter-group">
-            <label>属性</label>
-            <select id="elementFilter" onchange="updateAllSelects()">
-              <option value="すべて">すべて</option>
-              <option value="闇属性">闇属性</option>
-              <option value="無属性">無属性</option>
-              <option value="光属性">光属性</option>
-              <option value="風属性">風属性</option>
-              <option value="火属性">火属性</option>
-              <option value="水属性">水属性</option>
-              <option value="雷属性">雷属性</option>
-            </select>
+        </div>
+        <div class="filter-row2">
+          <div class="filter-check-block">
+            <span class="filter-check-label">属性（複数選択可）</span>
+            <div class="filter-checks" id="elementFilterChecks">
+              <label class="filter-check"><input type="checkbox" value="闇属性" onchange="onFilterCheckChange()">闇属性</label>
+              <label class="filter-check"><input type="checkbox" value="無属性" onchange="onFilterCheckChange()">無属性</label>
+              <label class="filter-check"><input type="checkbox" value="光属性" onchange="onFilterCheckChange()">光属性</label>
+              <label class="filter-check"><input type="checkbox" value="風属性" onchange="onFilterCheckChange()">風属性</label>
+              <label class="filter-check"><input type="checkbox" value="火属性" onchange="onFilterCheckChange()">火属性</label>
+              <label class="filter-check"><input type="checkbox" value="水属性" onchange="onFilterCheckChange()">水属性</label>
+              <label class="filter-check"><input type="checkbox" value="雷属性" onchange="onFilterCheckChange()">雷属性</label>
+            </div>
           </div>
           <div class="filter-group">
             <label>並び替え</label>
-            <select id="sortFilter" onchange="updateAllSelects()">
+            <select id="sortFilter" onchange="onSortChange()">
               <option value="default">標準 (登録順)</option>
               <option value="atk_desc">攻撃 (高い順)</option>
               <option value="hp_desc">HP (高い順)</option>
@@ -737,6 +1034,7 @@
             </select>
           </div>
         </div>
+        <div class="filter-note">未選択のカテゴリは「すべて」として扱います</div>
       </div>
 
       <div class="slot-grid" id="slotGrid"></div>
@@ -748,8 +1046,12 @@
       </div>
 
       <div id="compareHeaderArea" class="compare-header">
-        <span>比較対象枠:</span>
-        <select id="compareSlotSelect" onchange="recalculatePassives()"></select>
+        <div class="compare-top-row">
+          <span>比較対象枠:</span>
+          <select id="compareSlotSelect" onchange="recalculatePassives()"></select>
+        </div>
+        <div id="compareMembersPreview" class="compare-sub-info">比較先キャラ: -</div>
+        <div class="compare-legend">※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先）</div>
       </div>
 
       <div id="baseStatInputsArea" class="base-inputs-container">
@@ -771,20 +1073,120 @@
 
   <div id="detailModal" class="modal-overlay" onclick="closeModal('detailModal')">
     <div class="modal-content" onclick="event.stopPropagation()">
+      <img id="mImg" class="modal-avatar" alt="" />
       <h3 id="mName" class="modal-name">-</h3>
       <div id="mSub" class="modal-sub">[種族] / [属性]</div>
-      <div class="modal-stats">
-        <div>攻撃: <span id="mAtk">0%</span></div>
-        <div>HP: <span id="mHp">0%</span></div>
-        <div>防御: <span id="mDef">0%</span></div>
-        <div>素早さ: <span id="mSpd">0%</span></div>
-        <div>SP: <span id="mSp">0%</span></div>
-        <div>Crt: <span id="mCrt">0%</span></div>
-      </div>
-      <div class="modal-range">
-        <strong>対象範囲:</strong> <span id="mRange">-</span>
-      </div>
+      <div id="mPassives"></div>
       <button type="button" class="modal-close-btn" onclick="closeModal('detailModal')">閉じる</button>
+    </div>
+  </div>
+
+  <div id="addCharaModal" class="modal-overlay" onclick="closeModal('addCharaModal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 10px; font-size:0.92rem; color:#fde68a;">キャラクター追加（マスター限定）</h3>
+      <form id="addCharaForm">
+        <div class="field">
+          <label for="newCharaName">キャラ名 *</label>
+          <input id="newCharaName" type="text" required placeholder="例：〇〇" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="field">
+            <label for="newCharaTribe">種族</label>
+            <select id="newCharaTribe">
+              <option value="神族">神族</option>
+              <option value="魔神">魔神</option>
+              <option value="魔族">魔族</option>
+              <option value="異端">異端</option>
+              <option value="聖人">聖人</option>
+              <option value="飛天">飛天</option>
+              <option value="魔獣">魔獣</option>
+              <option value="聖獣">聖獣</option>
+              <option value="精霊">精霊</option>
+              <option value="鬼族">鬼族</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newCharaElement">属性</label>
+            <select id="newCharaElement">
+              <option value="火属性">火属性</option>
+              <option value="水属性">水属性</option>
+              <option value="雷属性">雷属性</option>
+              <option value="風属性">風属性</option>
+              <option value="光属性">光属性</option>
+              <option value="闇属性">闇属性</option>
+              <option value="無属性">無属性</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newCharaRange">パッシブ1：対象範囲</label>
+          <input id="newCharaRange" type="text" value="全般" placeholder="例：全般 / 同属性 / 神族" />
+        </div>
+        <div class="stat-form-grid">
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaAtk">攻撃 (%)</label>
+            <input id="newCharaAtk" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaHp">HP (%)</label>
+            <input id="newCharaHp" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaDef">防御 (%)</label>
+            <input id="newCharaDef" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaSpd">素早さ (%)</label>
+            <input id="newCharaSpd" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaSp">SP (%)</label>
+            <input id="newCharaSp" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaCrt">Crt (%)</label>
+            <input id="newCharaCrt" type="number" step="any" value="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="newCharaRange2">パッシブ2：対象範囲（任意・分割パッシブ用）</label>
+          <input id="newCharaRange2" type="text" placeholder="例：光属性 / 聖人・異端（入力した場合のみパッシブ2として登録）" />
+        </div>
+        <div class="stat-form-grid">
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaAtk2">攻撃2 (%)</label>
+            <input id="newCharaAtk2" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaHp2">HP2 (%)</label>
+            <input id="newCharaHp2" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaDef2">防御2 (%)</label>
+            <input id="newCharaDef2" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaSpd2">素早さ2 (%)</label>
+            <input id="newCharaSpd2" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaSp2">SP2 (%)</label>
+            <input id="newCharaSp2" type="number" step="any" value="0" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newCharaCrt2">Crt2 (%)</label>
+            <input id="newCharaCrt2" type="number" step="any" value="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="newCharaImageUrl">画像URL（任意）</label>
+          <input id="newCharaImageUrl" type="url" placeholder="https://..." />
+        </div>
+        <div style="display:flex; gap:6px; justify-content:center; margin-top:10px;">
+          <button type="button" class="modal-close-btn" style="background:#334155;" onclick="closeModal('addCharaModal')">キャンセル</button>
+          <button type="submit" class="modal-close-btn" id="saveNewCharaBtn">登録する</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -821,7 +1223,12 @@
     import {
       getFirestore,
       collection,
-      getDocs
+      doc,
+      getDoc,
+      getDocs,
+      addDoc,
+      setDoc,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -834,46 +1241,100 @@
       measurementId: "G-HCDVT2J5J3"
     };
 
+    const MASTER_EMAIL = "miumiu04241997@nojobunoraifu.com";
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
     const ALL_ELEMS = ["火", "水", "雷", "風", "光", "闇", "無"];
 
+    function createEmptyBaseStats() {
+      return [
+        { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
+        { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
+        { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
+        { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
+        { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 }
+      ];
+    }
+
+    function createDefaultPassiveToggles() {
+      return [[true, true], [true, true], [true, true], [true, true], [true, true]];
+    }
+
+    function normalizePassiveToggles(raw) {
+      const out = createDefaultPassiveToggles();
+      if (!Array.isArray(raw)) return out;
+      for (let i = 0; i < 5; i++) {
+        const row = Array.isArray(raw[i]) ? raw[i] : [];
+        out[i] = [row[0] !== false, row[1] !== false];
+      }
+      return out;
+    }
+
+    function isPassiveEnabled(slotIdx, passiveIdx, togglesArr) {
+      const src = Array.isArray(togglesArr) ? togglesArr : passiveToggles;
+      if (!src || slotIdx === null || slotIdx === undefined) return true;
+      const row = src[slotIdx];
+      if (!Array.isArray(row)) return true;
+      return row[passiveIdx] !== false;
+    }
+
+    function createDefaultSavedSlots() {
+      return [
+        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
+        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
+        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
+        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
+        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() }
+      ];
+    }
+
     let masterData = [];
     let party = [null, null, null, null, null];
-    let baseStats = [
-      { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
-      { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
-      { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
-      { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 },
-      { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 }
-    ];
-
-    let savedSlots = [
-      { id: 0, name: "パーティ 1", party: [null, null, null, null, null], baseStats: null },
-      { id: 1, name: "パーティ 2", party: [null, null, null, null, null], baseStats: null },
-      { id: 2, name: "パーティ 3", party: [null, null, null, null, null], baseStats: null },
-      { id: 3, name: "パーティ 4", party: [null, null, null, null, null], baseStats: null },
-      { id: 4, name: "パーティ 5", party: [null, null, null, null, null], baseStats: null }
-    ];
+    let baseStats = createEmptyBaseStats();
+    let savedSlots = createDefaultSavedSlots();
 
     let selectedSaveTargetSlot = 0;
     let filterMode = "chara";
+    let filterTribes = [];
+    let filterElems = [];
+    let passiveToggles = createDefaultPassiveToggles();
     let currentView = "percent";
     let isSignupMode = false;
     let currentUser = null;
-    let isGuestMode = false;
+    let isApproved = false;
 
     const authSection = document.getElementById("authSection");
+    const pendingSection = document.getElementById("pendingSection");
     const calcSection = document.getElementById("calcSection");
     const userChip = document.getElementById("userChip");
     const statusMsg = document.getElementById("statusMsg");
+    const addCharaBtn = document.getElementById("addCharaBtn");
     const authActionBtn = document.getElementById("authActionBtn");
+    const reloadDataBtn = document.getElementById("reloadDataBtn");
     const tabLogin = document.getElementById("tabLogin");
     const tabSignup = document.getElementById("tabSignup");
     const submitAuthBtn = document.getElementById("submitAuthBtn");
     const passwordInput = document.getElementById("passwordInput");
+    const recheckApprovalBtn = document.getElementById("recheckApprovalBtn");
+    const pendingLogoutBtn = document.getElementById("pendingLogoutBtn");
+
+    function isMasterUser(user) {
+      return Boolean(user && user.email && user.email.toLowerCase() === MASTER_EMAIL.toLowerCase());
+    }
+
+    function getLocalStorageKey(uid) {
+      return `passive_saved_slots_${uid}`;
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
 
     function initSlotGridDOM() {
       const grid = document.getElementById("slotGrid");
@@ -882,10 +1343,13 @@
         html += `
           <div class="slot-card" id="slotCard_${i}">
             <div class="slot-label">枠${i + 1}</div>
+            <img class="slot-avatar" id="slotImg_${i}" alt="" onclick="openDetailModal(${i})" />
+            <div class="slot-avatar-placeholder" id="slotPlaceholder_${i}" onclick="openDetailModal(${i})">-</div>
             <div class="slot-atk" id="slotAtk_${i}" onclick="openDetailModal(${i})">ATK +0%</div>
             <select class="slot-select" id="slotSelect_${i}" onchange="onSlotChange(${i})">
               <option value="">--選択--</option>
             </select>
+            <div class="slot-passive-toggles" id="slotPassiveToggles_${i}"></div>
           </div>
         `;
       }
@@ -900,8 +1364,149 @@
     function parseNum(val) {
       if (val === null || val === undefined) return 0;
       if (typeof val === "number") return Number.isNaN(val) ? 0 : val;
-      const num = parseFloat(String(val).replace(/[^0-9.-]/g, ""));
+      const half = String(val).replace(/[０-９．－]/g, (c) => "０１２３４５６７８９．－".indexOf(c) >= 0 ? "0123456789.-"["０１２３４５６７８９．－".indexOf(c)] : c);
+      const num = parseFloat(half.replace(/[^0-9.-]/g, ""));
       return Number.isNaN(num) ? 0 : num;
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function formatPctValue(val) {
+      const r = Math.round((Number(val) || 0) * 10) / 10;
+      return Object.is(r, -0) ? "0" : String(r);
+    }
+
+    function formatSignedPct(val) {
+      const r = Math.round((Number(val) || 0) * 10) / 10;
+      if (r > 0) return `+${formatPctValue(r)}%`;
+      if (r < 0) return `${formatPctValue(r)}%`;
+      return "+0%";
+    }
+
+    function isNoPassiveRange(rangeStr) {
+      const range = String(rangeStr || "").trim();
+      return range === "なし" || range === "無し";
+    }
+
+    function isHttpsImageUrl(u) {
+        return typeof u === "string" && /^https:\/\//i.test(u.trim());
+      }
+      function normalizePassives(d) {
+      const src = d || {};
+      if (Array.isArray(src.passives) && src.passives.length > 0) {
+        return src.passives.map((pp) => {
+          const o = pp || {};
+          return {
+            range: String(o.range || ""),
+            atk: parseNum(o.atk), def: parseNum(o.def), spd: parseNum(o.spd),
+            hp: parseNum(o.hp), sp: parseNum(o.sp), crt: parseNum(o.crt)
+          };
+        });
+      }
+      return [{
+        range: String(src.range || ""),
+        atk: parseNum(src.atk), def: parseNum(src.def), spd: parseNum(src.spd),
+        hp: parseNum(src.hp), sp: parseNum(src.sp), crt: parseNum(src.crt)
+      }];
+    }
+
+    function getPassives(chara) {
+      if (chara && Array.isArray(chara.passives) && chara.passives.length > 0) return chara.passives;
+      return normalizePassives(chara || {});
+    }
+
+    function sumPassiveStats(passives) {
+      const t = { atk: 0, def: 0, spd: 0, hp: 0, sp: 0, crt: 0 };
+      (passives || []).forEach((pp) => { t.atk += pp.atk; t.def += pp.def; t.spd += pp.spd; t.hp += pp.hp; t.sp += pp.sp; t.crt += pp.crt; });
+      return t;
+    }
+
+    function getRangeWarningForRange(rangeStr) {
+      const range = String(rangeStr || "").trim();
+      if (!range) return "対象範囲が空のため、全員に適用として計算しています";
+      if (isNoPassiveRange(range)) return "";
+      const unsupported = ["以外", "前列", "後列", "隣接", "前後", "左右"];
+      if (unsupported.some((w) => range.includes(w))) return `「${range}」の一部（${unsupported.filter((w) => range.includes(w)).join("・")}）は判定できず、全員寄りに計算している可能性があります`;
+      const recognized = ["全般", "全体", "すべての味方", "自身", "自分", "味方", "同属性", "同じ属性", "同種族", "同じ種族", "同じ"];
+      const hasTribe = typeof getMentionedTribes === "function" && getMentionedTribes(range).length > 0;
+      const hasElem = typeof ALL_ELEMS !== "undefined" && ALL_ELEMS.some((el) => range.includes(el));
+      if (!recognized.some((w) => range.includes(w)) && !hasTribe && !hasElem) return `「${range}」の判定条件を読み取れず、全員に適用として計算しています`;
+      return "";
+    }
+
+    function getRangeWarning(giver) {
+      return getRangeWarningForRange(giver?.range || "");
+    }
+
+    function collectPassiveWarnings(chara, slotIdx, togglesArr) {
+      const out = [];
+      const passives = getPassives(chara);
+      passives.forEach((pp, idx) => {
+        if (!isPassiveEnabled(slotIdx, idx, togglesArr)) return;
+        const w = getRangeWarningForRange(pp.range);
+        if (w) out.push(passives.length > 1 ? `パッシブ${idx + 1}: ${w}` : w);
+      });
+      return out;
+    }
+
+    function partyToIds(pArr) {
+      return (pArr || []).map((cIdx) => (cIdx !== null && cIdx !== undefined && masterData[cIdx] ? masterData[cIdx].id : null));
+    }
+
+    function idsToParty(idArr) {
+      let unknown = 0;
+      const out = (idArr || []).map((id) => {
+        if (id === null || id === undefined) return null;
+        const found = masterData.find((m) => m.id === id);
+        if (!found) { unknown++; return null; }
+        return found.originalIdx;
+      });
+      while (out.length < 5) out.push(null);
+      return { party: out.slice(0, 5), unknown };
+    }
+
+    function getSavedPartyIndices(slot) {
+      if (!slot) return [null, null, null, null, null];
+      if (Array.isArray(slot.partyIds) && masterData.length > 0) return idsToParty(slot.partyIds).party;
+      return Array.isArray(slot.party) ? slot.party : [null, null, null, null, null];
+    }
+
+    function migrateSavedSlotsToIds() {
+      let changed = false;
+      savedSlots.forEach((slot) => {
+        if (slot && !Array.isArray(slot.partyIds) && Array.isArray(slot.party) && masterData.length > 0) {
+          slot.partyIds = partyToIds(slot.party);
+          changed = true;
+        }
+      });
+      if (changed) {
+        updateCompareHeaderSelect();
+        if (currentUser && isApproved) {
+          saveUserSavedSlots(currentUser, savedSlots).catch((err) => console.warn("保存パーティのID移行の保存をスキップ:", err));
+        }
+      }
+    }
+
+    function buildPassivePayload(range1, stats1, range2, stats2) {
+      const p1 = {
+        range: range1,
+        atk: stats1.atk, def: stats1.def, spd: stats1.spd,
+        hp: stats1.hp, sp: stats1.sp, crt: stats1.crt
+      };
+      const hasSecond = String(range2 || "").trim().length > 0;
+      const secondStatsNonZero = [stats2.atk, stats2.def, stats2.spd, stats2.hp, stats2.sp, stats2.crt].some((v) => v !== 0);
+      if (!hasSecond && secondStatsNonZero) {
+        return { error: "パッシブ2の効果値を入力した場合は、パッシブ2の対象範囲も入力してください" };
+      }
+      if (!hasSecond) return { legacy: p1, passives: null };
+      const p2 = {
+        range: String(range2).trim(),
+        atk: stats2.atk, def: stats2.def, spd: stats2.spd,
+        hp: stats2.hp, sp: stats2.sp, crt: stats2.crt
+      };
+      return { legacy: p1, passives: [p1, p2] };
     }
 
     function isTribeMatch(t1, t2) {
@@ -940,31 +1545,167 @@
       return tribes;
     }
 
+    async function syncUserApprovalState(user) {
+      const master = isMasterUser(user);
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      const providerId = user.providerData && user.providerData[0] ? user.providerData[0].providerId : "unknown";
+
+      if (!snap.exists()) {
+        const initialApproved = master;
+        await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email || "",
+          displayName: user.displayName || "",
+          provider: providerId,
+          approved: initialApproved,
+          status: initialApproved ? "approved" : "pending",
+          createdAt: serverTimestamp(),
+          lastLoginAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        return initialApproved;
+      }
+
+      const currentData = snap.data() || {};
+      const approvedFlag = currentData.approved === true || master;
+
+      await setDoc(
+        userRef,
+        {
+          email: user.email || "",
+          displayName: user.displayName || "",
+          approved: approvedFlag,
+          status: approvedFlag ? "approved" : "pending",
+          lastLoginAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+
+      return approvedFlag;
+    }
+
+    function normalizeSlots(rawSlots) {
+      const defaults = createDefaultSavedSlots();
+      if (!Array.isArray(rawSlots)) return defaults;
+      return defaults.map((def, idx) => {
+        const item = rawSlots[idx];
+        if (!item) return def;
+        const p = Array.isArray(item.party) && item.party.length === 5 ? item.party : [null, null, null, null, null];
+        const pIds = Array.isArray(item.partyIds) && item.partyIds.length === 5
+          ? item.partyIds.map((v) => (typeof v === "string" && v ? v : null))
+          : null;
+        return {
+          id: idx,
+          name: item.name || def.name,
+          party: p.map((v) => (typeof v === "number" ? v : null)),
+          partyIds: pIds,
+          baseStats: item.baseStats || null,
+          passiveToggles: normalizePassiveToggles(item.passiveToggles)
+        };
+      });
+    }
+
+    async function loadUserSavedSlots(user) {
+      if (!user || !isApproved) return;
+      const localKey = getLocalStorageKey(user.uid);
+      const localRaw = localStorage.getItem(localKey);
+      if (localRaw) {
+        try {
+          savedSlots = normalizeSlots(JSON.parse(localRaw));
+        } catch (e) {
+          savedSlots = createDefaultSavedSlots();
+        }
+      } else {
+        savedSlots = createDefaultSavedSlots();
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid, "savedParties", "slots"));
+        if (snap.exists() && Array.isArray(snap.data().slots)) {
+          savedSlots = normalizeSlots(snap.data().slots);
+          localStorage.setItem(localKey, JSON.stringify(savedSlots));
+        }
+      } catch (err) {
+        console.warn("保存パーティのFirestore読込をスキップ:", err);
+      }
+
+      updateCompareHeaderSelect();
+    }
+
+    async function saveUserSavedSlots(user, slotsToSave) {
+      if (!user || !isApproved) return false;
+      const localKey = getLocalStorageKey(user.uid);
+      localStorage.setItem(localKey, JSON.stringify(slotsToSave));
+
+      await setDoc(
+        doc(db, "users", user.uid, "savedParties", "slots"),
+        {
+          slots: slotsToSave,
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+      return true;
+    }
+
     async function loadCharactersFromFirestore() {
+      if (!currentUser || !isApproved) {
+        showPendingView();
+        setStatus("管理者の承認待ちです", "error");
+        return;
+      }
+
       setStatus("読み込み中...");
       try {
         const snap = await getDocs(collection(db, "characters"));
         const list = [];
         snap.forEach((docSnap) => {
           const d = docSnap.data();
+          const imgRaw = d.imageUrl || d.img || d.image || "";
+          const imgSrc = isHttpsImageUrl(imgRaw) ? String(imgRaw).trim() : "";
+          const passives = normalizePassives(d);
+          const totals = sumPassiveStats(passives);
           list.push({
             id: docSnap.id,
             name: d.name || "",
             tribe: d.tribe || "",
             element: d.element || "",
-            range: d.range || "",
-            atk: parseNum(d.atk),
-            def: parseNum(d.def),
-            spd: parseNum(d.spd),
-            hp: parseNum(d.hp),
-            sp: parseNum(d.sp),
-            crt: parseNum(d.crt)
+            range: passives.map((pp) => pp.range).filter(Boolean).join(" / ") || d.range || "",
+            passives,
+            imageUrl: typeof imgSrc === "string" ? imgSrc.trim() : "",
+            atk: totals.atk,
+            def: totals.def,
+            spd: totals.spd,
+            hp: totals.hp,
+            sp: totals.sp,
+            crt: totals.crt
           });
         });
 
         list.sort((a, b) => (a.name || "").localeCompare(b.name || "", "ja"));
+        const prevPartyIds = party.map((cIdx) => (cIdx !== null && masterData[cIdx] ? masterData[cIdx].id : null));
+        const hadParty = prevPartyIds.some((id) => id !== null);
         masterData = list.map((item, idx) => ({ ...item, originalIdx: idx }));
 
+        if (hadParty) {
+          const resolved = idsToParty(prevPartyIds);
+          party = resolved.party;
+          prevPartyIds.forEach((id, i) => {
+            if (id !== null && party[i] === null) {
+              baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
+              passiveToggles[i] = [true, true];
+            }
+          });
+        } else {
+          restoreCurrentPartyState();
+        }
+
+        migrateSavedSlotsToIds();
+        for (let i = 0; i < 5; i++) {
+          updateSlotCardUI(i);
+        }
         updateAllSelects();
         recalculatePassives();
         setStatus(`${masterData.length} 件読込完了`, "success");
@@ -976,21 +1717,197 @@
       }
     }
 
+    function resetSessionState() {
+      isApproved = false;
+      masterData = [];
+      party = [null, null, null, null, null];
+      baseStats = createEmptyBaseStats();
+      passiveToggles = createDefaultPassiveToggles();
+      savedSlots = createDefaultSavedSlots();
+      for (let i = 0; i < 5; i++) {
+        updateSlotCardUI(i);
+        const sel = document.getElementById(`slotSelect_${i}`);
+        if (sel) sel.innerHTML = `<option value="">--選択--</option>`;
+        const atkEl = document.getElementById(`slotAtk_${i}`);
+        if (atkEl) atkEl.textContent = "ATK +0%";
+      }
+      updateCompareHeaderSelect();
+      document.getElementById("tableContainer").innerHTML = '<div class="empty-msg">ログインするとデータを読み込みます</div>';
+    }
+
     function showCalcView() {
       authSection.style.display = "none";
+      pendingSection.style.display = "none";
       calcSection.style.display = "block";
+      addCharaBtn.style.display = isMasterUser(currentUser) ? "inline-block" : "none";
+      reloadDataBtn.style.display = "inline-block";
+      authActionBtn.style.display = "inline-block";
+      authActionBtn.textContent = "ログアウト";
+    }
+
+    function showPendingView() {
+      authSection.style.display = "none";
+      pendingSection.style.display = "block";
+      calcSection.style.display = "none";
+      addCharaBtn.style.display = "none";
+      reloadDataBtn.style.display = "none";
+      authActionBtn.style.display = "inline-block";
+      authActionBtn.textContent = "ログアウト";
     }
 
     function showAuthView() {
       authSection.style.display = "block";
+      pendingSection.style.display = "none";
       calcSection.style.display = "none";
-      setStatus("");
+      addCharaBtn.style.display = "none";
+      reloadDataBtn.style.display = "none";
+      authActionBtn.style.display = "none";
+      userChip.textContent = "未ログイン";
+    }
+
+    async function applyUserSession(user) {
+      currentUser = user;
+      if (!user) {
+        resetSessionState();
+        showAuthView();
+        setStatus("");
+        return;
+      }
+
+      userChip.textContent = user.email || user.displayName || "ログイン中";
+      setStatus("承認状態を確認中...");
+
+      try {
+        isApproved = await syncUserApprovalState(user);
+      } catch (err) {
+        console.error(err);
+        isApproved = false;
+        showPendingView();
+        setStatus(err.message || "承認状態の確認に失敗しました", "error");
+        return;
+      }
+
+      if (!isApproved) {
+        showPendingView();
+        setStatus("承認待ちです（管理者の承認後に利用できます）", "error");
+        return;
+      }
+
+      showCalcView();
+      loadUiSettings();
+      await loadUserSavedSlots(user);
+      await loadCharactersFromFirestore();
+    }
+
+    function readFilterChecks(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value);
+    }
+
+    function applyFilterChecks(containerId, values) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const set = new Set(values || []);
+      box.querySelectorAll('input[type="checkbox"]').forEach((el) => { el.checked = set.has(el.value); });
+    }
+
+    window.onFilterCheckChange = function() {
+      filterTribes = readFilterChecks("tribeFilterChecks");
+      filterElems = readFilterChecks("elementFilterChecks");
+      saveUiSettings();
+      updateAllSelects();
+    };
+
+    window.onSortChange = function() {
+      saveUiSettings();
+      updateAllSelects();
+    };
+
+    function getUiSettingsKey(uid) {
+      return `passive_ui_settings_${uid || "anon"}`;
+    }
+
+    function getCurrentPartyKey(uid) {
+      return `passive_current_party_${uid || "anon"}`;
+    }
+
+    function saveUiSettings() {
+      try {
+        const sortEl = document.getElementById("sortFilter");
+        localStorage.setItem(getUiSettingsKey(currentUser ? currentUser.uid : null), JSON.stringify({
+          tribes: filterTribes,
+          elems: filterElems,
+          filterMode,
+          sort: sortEl ? sortEl.value : "default"
+        }));
+      } catch (e) { /* 保存失敗は無視 */ }
+    }
+
+    function loadUiSettings() {
+      try {
+        const raw = localStorage.getItem(getUiSettingsKey(currentUser ? currentUser.uid : null));
+        if (!raw) return;
+        const s = JSON.parse(raw) || {};
+        filterTribes = Array.isArray(s.tribes) ? s.tribes.filter((v) => typeof v === "string") : [];
+        filterElems = Array.isArray(s.elems) ? s.elems.filter((v) => typeof v === "string") : [];
+        applyFilterChecks("tribeFilterChecks", filterTribes);
+        applyFilterChecks("elementFilterChecks", filterElems);
+        const sortEl = document.getElementById("sortFilter");
+        if (sortEl && typeof s.sort === "string" && Array.from(sortEl.options).some((o) => o.value === s.sort)) {
+          sortEl.value = s.sort;
+        }
+        if (s.filterMode === "passive" || s.filterMode === "chara") {
+          filterMode = s.filterMode;
+          document.getElementById("modeCharaBtn").className = `switch-btn ${filterMode === "chara" ? "active" : ""}`;
+          document.getElementById("modePassiveBtn").className = `switch-btn ${filterMode === "passive" ? "active" : ""}`;
+        }
+      } catch (e) { /* 読込失敗は無視 */ }
+    }
+
+    function saveCurrentPartyState() {
+      if (!currentUser || !isApproved) return;
+      try {
+        localStorage.setItem(getCurrentPartyKey(currentUser.uid), JSON.stringify({
+          partyIds: partyToIds(party),
+          passiveToggles,
+          baseStats
+        }));
+      } catch (e) { /* 保存失敗は無視 */ }
+    }
+
+    function restoreCurrentPartyState() {
+      if (!currentUser || !isApproved || masterData.length === 0) return;
+      try {
+        const raw = localStorage.getItem(getCurrentPartyKey(currentUser.uid));
+        if (!raw) return;
+        const s = JSON.parse(raw) || {};
+        if (!Array.isArray(s.partyIds)) return;
+        const resolved = idsToParty(s.partyIds);
+        party = resolved.party;
+        passiveToggles = normalizePassiveToggles(s.passiveToggles);
+        if (Array.isArray(s.baseStats) && s.baseStats.length === 5) {
+          baseStats = s.baseStats.map((b) => ({
+            atk: parseNum(b && b.atk), hp: parseNum(b && b.hp), def: parseNum(b && b.def),
+            spd: parseNum(b && b.spd), sp: parseNum(b && b.sp), crt: parseNum(b && b.crt)
+          }));
+        }
+        party.forEach((cIdx, i) => {
+          if (cIdx === null) {
+            baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
+            passiveToggles[i] = [true, true];
+          }
+        });
+      } catch (e) { /* 読込失敗は無視 */ }
     }
 
     window.resetFilters = function() {
-      document.getElementById("tribeFilter").value = "すべて";
-      document.getElementById("elementFilter").value = "すべて";
+      filterTribes = [];
+      filterElems = [];
+      applyFilterChecks("tribeFilterChecks", []);
+      applyFilterChecks("elementFilterChecks", []);
       document.getElementById("sortFilter").value = "default";
+      saveUiSettings();
       updateAllSelects();
     };
 
@@ -998,6 +1915,7 @@
       filterMode = mode;
       document.getElementById("modeCharaBtn").className = `switch-btn ${mode === "chara" ? "active" : ""}`;
       document.getElementById("modePassiveBtn").className = `switch-btn ${mode === "passive" ? "active" : ""}`;
+      saveUiSettings();
       updateAllSelects();
     };
 
@@ -1014,9 +1932,10 @@
       recalculatePassives();
     };
 
-    function isApplicable(giver, receiver) {
-      if (!giver || !receiver) return false;
-      const range = String(giver.range || "");
+    function isPassiveApplicable(giver, passive, receiver) {
+      if (!giver || !passive || !receiver) return false;
+      const range = String(passive.range || "");
+      if (isNoPassiveRange(range)) return false;
 
       if (range.includes("全般") || range.includes("全体") || range.includes("すべての味方")) {
         return true;
@@ -1063,8 +1982,29 @@
       return true;
     }
 
+    function isApplicable(giver, receiver, giverSlotIdx, togglesArr) {
+      if (!giver || !receiver) return false;
+      return getPassives(giver).some((pp, pIdx) =>
+        isPassiveEnabled(giverSlotIdx, pIdx, togglesArr) && isPassiveApplicable(giver, pp, receiver));
+    }
+
+    function sumApplicableStats(giver, receiver, giverSlotIdx, togglesArr) {
+      const t = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
+      getPassives(giver).forEach((pp, pIdx) => {
+        if (!isPassiveEnabled(giverSlotIdx, pIdx, togglesArr)) return;
+        if (isPassiveApplicable(giver, pp, receiver)) {
+          t.atk += pp.atk; t.hp += pp.hp; t.def += pp.def; t.spd += pp.spd; t.sp += pp.sp; t.crt += pp.crt;
+        }
+      });
+      return t;
+    }
+
     function matchPassiveRange(item, selectedTribe, selectedElem) {
-      const range = String(item.range || "");
+      return getPassives(item).some((pp) => matchSinglePassiveRange(item, pp.range, selectedTribe, selectedElem));
+    }
+
+    function matchSinglePassiveRange(item, rangeStr, selectedTribe, selectedElem) {
+      const range = String(rangeStr || "");
       const selTribe = selectedTribe === "すべて" ? "" : selectedTribe;
       const selElem = selectedElem === "すべて" ? "" : selectedElem.replace("属性", "");
 
@@ -1112,13 +2052,63 @@
       return matchTribe && matchElem;
     }
 
+    function matchCharaOwnMulti(item, tribes, elems) {
+      const tribeList = Array.isArray(tribes) ? tribes : [];
+      const elemList = Array.isArray(elems) ? elems : [];
+      const matchTribe = tribeList.length === 0 || tribeList.some((t) => item.tribe && item.tribe.includes(t));
+      const matchElem = elemList.length === 0 || elemList.some((e) => item.element && item.element.includes(String(e).replace("属性", "")));
+      return matchTribe && matchElem;
+    }
+
+    function matchSinglePassiveRangeMulti(item, rangeStr, tribes, elems) {
+      const range = String(rangeStr || "");
+      const tribeList = Array.isArray(tribes) ? tribes : [];
+      const elemList = (Array.isArray(elems) ? elems : []).map((e) => String(e).replace("属性", ""));
+
+      if (tribeList.length === 0 && elemList.length === 0) return true;
+      const isGlobal = range.includes("全般") || range.includes("全体") || range.includes("すべての味方");
+
+      let tribeOk = false;
+      if (tribeList.length === 0 || isGlobal) {
+        tribeOk = true;
+      } else if (range.includes("同種族") || range.includes("同じ種族")) {
+        tribeOk = tribeList.some((t) => isTribeMatch(item.tribe, t));
+      } else {
+        const targetTribes = getMentionedTribes(range);
+        tribeOk = targetTribes.length > 0
+          ? tribeList.some((t) => targetTribes.some((tr) => isTribeMatch(tr, t)))
+          : elemList.length > 0;
+      }
+
+      let elemOk = false;
+      if (elemList.length === 0 || isGlobal) {
+        elemOk = true;
+      } else if (range.includes("同属性") || range.includes("同じ属性")) {
+        const myElem = (item.element || "").replace("属性", "");
+        elemOk = elemList.some((e) => myElem.includes(e) || e.includes(myElem));
+      } else {
+        const targetElems = [];
+        ALL_ELEMS.forEach((el) => {
+          if (range.includes(el)) {
+            if (el === "無" && !range.includes("無属性") && !range.includes("無・") && !range.includes("・無")) return;
+            targetElems.push(el);
+          }
+        });
+        elemOk = targetElems.length > 0 ? elemList.some((e) => targetElems.includes(e)) : tribeList.length > 0;
+      }
+
+      return tribeOk && elemOk;
+    }
+
+    function matchPassiveRangeMulti(item, tribes, elems) {
+      return getPassives(item).some((pp) => matchSinglePassiveRangeMulti(item, pp.range, tribes, elems));
+    }
+
     function getFilteredList() {
-      const tVal = document.getElementById("tribeFilter").value;
-      const eVal = document.getElementById("elementFilter").value;
       const sVal = document.getElementById("sortFilter").value;
 
       const list = masterData.filter((item) =>
-        filterMode === "chara" ? matchCharaOwn(item, tVal, eVal) : matchPassiveRange(item, tVal, eVal)
+        filterMode === "chara" ? matchCharaOwnMulti(item, filterTribes, filterElems) : matchPassiveRangeMulti(item, filterTribes, filterElems)
       );
 
       if (sVal === "atk_desc") list.sort((a, b) => b.atk - a.atk);
@@ -1138,6 +2128,13 @@
         if (!sel) continue;
         const currentVal = party[i];
         sel.innerHTML = `<option value="">--選択--</option>`;
+        if (currentVal !== null && masterData[currentVal] && !filtered.some((it) => it.originalIdx === currentVal)) {
+          const curOpt = document.createElement("option");
+          curOpt.value = currentVal;
+          curOpt.textContent = `${masterData[currentVal].name} (フィルタ外)`;
+          curOpt.selected = true;
+          sel.appendChild(curOpt);
+        }
 
         filtered.forEach((item) => {
           const opt = document.createElement("option");
@@ -1159,22 +2156,129 @@
 
     window.onSlotChange = function(slotIdx) {
       const val = document.getElementById(`slotSelect_${slotIdx}`).value;
-      party[slotIdx] = val === "" ? null : parseInt(val, 10);
+      const newVal = val === "" ? null : parseInt(val, 10);
+      if (party[slotIdx] !== newVal) {
+        baseStats[slotIdx] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
+        passiveToggles[slotIdx] = [true, true];
+      }
+      party[slotIdx] = newVal;
       updateSlotCardUI(slotIdx);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    function renderSlotPassiveToggles(slotIdx) {
+      const box = document.getElementById(`slotPassiveToggles_${slotIdx}`);
+      if (!box) return;
+      box.innerHTML = "";
+      const charaIdx = party[slotIdx];
+      const chara = charaIdx !== null && masterData[charaIdx] ? masterData[charaIdx] : null;
+      if (!chara) return;
+      const passives = getPassives(chara);
+      passives.forEach((pp, pIdx) => {
+        const enabled = isPassiveEnabled(slotIdx, pIdx);
+        const label = document.createElement("label");
+        label.className = `slot-passive-toggle${enabled ? "" : " off"}`;
+        label.title = passives.length > 1 ? `パッシブ${pIdx + 1}のON/OFF` : "パッシブのON/OFF";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = enabled;
+        input.addEventListener("change", () => onPassiveToggleChange(slotIdx, pIdx, input.checked));
+        const text = document.createElement("span");
+        text.textContent = passives.length > 1 ? `パッシブ${pIdx + 1}` : "パッシブ";
+        label.appendChild(input);
+        label.appendChild(text);
+        box.appendChild(label);
+      });
+    }
+
+    window.onPassiveToggleChange = function(slotIdx, passiveIdx, checked) {
+      if (!Array.isArray(passiveToggles[slotIdx])) passiveToggles[slotIdx] = [true, true];
+      passiveToggles[slotIdx][passiveIdx] = checked !== false;
+      renderSlotPassiveToggles(slotIdx);
+      saveCurrentPartyState();
       recalculatePassives();
     };
 
     function updateSlotCardUI(slotIdx) {
       const charaIdx = party[slotIdx];
       const card = document.getElementById(`slotCard_${slotIdx}`);
-      if (!card) return;
-      if (charaIdx === null || !masterData[charaIdx]) {
+      const imgEl = document.getElementById(`slotImg_${slotIdx}`);
+      const phEl = document.getElementById(`slotPlaceholder_${slotIdx}`);
+      if (!card || !imgEl || !phEl) return;
+
+      const chara = charaIdx !== null && masterData[charaIdx] ? masterData[charaIdx] : null;
+      renderSlotPassiveToggles(slotIdx);
+      if (!chara) {
         card.classList.remove("has-chara");
+        imgEl.src = "";
+        imgEl.classList.remove("visible");
+        phEl.style.display = "flex";
+        phEl.textContent = "-";
       } else {
         card.classList.add("has-chara");
+        if (chara.imageUrl) {
+          imgEl.src = chara.imageUrl;
+          imgEl.alt = chara.name;
+          imgEl.classList.add("visible");
+          phEl.style.display = "none";
+          imgEl.onerror = () => {
+            imgEl.classList.remove("visible");
+            phEl.style.display = "flex";
+            phEl.textContent = (chara.name || "?").slice(0, 1);
+          };
+        } else {
+          imgEl.src = "";
+          imgEl.classList.remove("visible");
+          phEl.style.display = "flex";
+          phEl.textContent = (chara.name || "?").slice(0, 1);
+        }
       }
+    }
+
+    function renderCharaNameCell(slotIdx, chara) {
+      const thumbHtml = chara.imageUrl
+        ? `<img class="table-thumb" src="${escapeAttr(chara.imageUrl)}" alt="" onerror="this.style.display='none'">`
+        : "";
+      return `
+        <td class="chara-name-cell" title="${escapeAttr(chara.name)}" onclick="openDetailModal(${slotIdx})">
+          <div class="chara-name-wrap">
+            ${thumbHtml}
+            <span class="chara-name-text">${escapeAttr(chara.name)}</span>
+          </div>
+        </td>
+      `;
+    }
+
+    function renderComparePairCell(slotIdx, currentChara, targetChara) {
+      const curThumb = currentChara && currentChara.imageUrl
+        ? `<img class="table-thumb" src="${escapeAttr(currentChara.imageUrl)}" alt="" onerror="this.style.display='none'">`
+        : "";
+      const curName = currentChara ? escapeAttr(currentChara.name) : "--";
+
+      const tgtThumb = targetChara && targetChara.imageUrl
+        ? `<img class="table-thumb" src="${escapeAttr(targetChara.imageUrl)}" alt="" onerror="this.style.display='none'">`
+        : "";
+      const tgtName = targetChara ? escapeAttr(targetChara.name) : "なし";
+
+      return `
+        <td class="chara-name-cell" title="現在: ${curName} / 比較先: ${tgtName}" onclick="openDetailModal(${slotIdx})">
+          <div class="compare-pair-stack">
+            <div class="compare-pair-row current-row">
+              <span class="pair-badge">今</span>
+              ${curThumb}
+              <span class="chara-name-text">${curName}</span>
+            </div>
+            <div class="compare-pair-row target-row">
+              <span class="pair-badge">比</span>
+              ${tgtThumb}
+              <span class="chara-name-text">${tgtName}</span>
+            </div>
+          </div>
+        </td>
+      `;
     }
 
     window.recalculatePassives = function() {
@@ -1198,22 +2302,22 @@
       const results = activeMembers.map((mem) => {
         let atk = 0, hp = 0, def = 0, spd = 0, sp = 0, crt = 0;
         activeMembers.forEach((other) => {
-          if (isApplicable(other.chara, mem.chara)) {
-            atk += other.chara.atk;
-            hp += other.chara.hp;
-            def += other.chara.def;
-            spd += other.chara.spd;
-            sp += other.chara.sp;
-            crt += other.chara.crt;
-          }
+          const got = sumApplicableStats(other.chara, mem.chara, other.slot);
+          atk += got.atk; hp += got.hp; def += got.def; spd += got.spd; sp += got.sp; crt += got.crt;
         });
-        document.getElementById(`slotAtk_${mem.slot}`).textContent = `ATK +${atk}%`;
+        document.getElementById(`slotAtk_${mem.slot}`).textContent = `ATK ${formatSignedPct(atk)}`;
         return { ...mem, stats: { atk, hp, def, spd, sp, crt } };
       });
 
       if (currentView === "percent") renderPercentTable(results);
       else if (currentView === "compare") renderCompareTable(results);
       else if (currentView === "statCalc") renderStatCalcTable(results);
+
+      const warnings = activeMembers.flatMap((m) => collectPassiveWarnings(m.chara, m.slot).map((warn) => ({ name: m.chara.name, warn })));
+      if (warnings.length > 0) {
+        const warnHtml = `<div class="empty-msg" style="text-align:left;">⚠ 対象範囲の注意: ${warnings.map((w) => `${escapeHtml(w.name)} — ${escapeHtml(w.warn)}`).join("<br>")}</div>`;
+        document.getElementById("tableContainer").insertAdjacentHTML("afterbegin", warnHtml);
+      }
     };
 
     function renderPercentTable(results) {
@@ -1222,11 +2326,11 @@
           <table class="result-table">
             <thead>
               <tr>
-                <th style="text-align:left; padding-left:6px;">キャラ</th>
+                <th>キャラ</th>
                 <th>攻撃</th>
                 <th>HP</th>
                 <th>防御</th>
-                <th>素早さ</th>
+                <th>素早</th>
                 <th>SP</th>
                 <th>Crt</th>
               </tr>
@@ -1236,13 +2340,13 @@
       results.forEach((res) => {
         html += `
           <tr>
-            <td class="chara-name-cell" title="${res.chara.name}" onclick="openDetailModal(${res.slot})">${res.chara.name}</td>
-            <td class="val-cell">+${res.stats.atk}%</td>
-            <td class="val-cell">+${res.stats.hp}%</td>
-            <td class="val-cell">+${res.stats.def}%</td>
-            <td class="val-cell">+${res.stats.spd}%</td>
-            <td class="val-cell">+${res.stats.sp}%</td>
-            <td class="val-cell">+${res.stats.crt}%</td>
+            ${renderCharaNameCell(res.slot, res.chara)}
+            <td class="val-cell">${formatSignedPct(res.stats.atk)}</td>
+            <td class="val-cell">${formatSignedPct(res.stats.hp)}</td>
+            <td class="val-cell">${formatSignedPct(res.stats.def)}</td>
+            <td class="val-cell">${formatSignedPct(res.stats.spd)}</td>
+            <td class="val-cell">${formatSignedPct(res.stats.sp)}</td>
+            <td class="val-cell">${formatSignedPct(res.stats.crt)}</td>
           </tr>
         `;
       });
@@ -1253,31 +2357,33 @@
     function renderCompareTable(currentResults) {
       const targetSlotIdx = parseInt(document.getElementById("compareSlotSelect").value || "0", 10);
       const targetSlot = savedSlots[targetSlotIdx];
+      const previewEl = document.getElementById("compareMembersPreview");
 
-      if (!targetSlot || !targetSlot.party.some((p) => p !== null)) {
+      const savedParty = getSavedPartyIndices(targetSlot);
+      if (!targetSlot || !savedParty.some((p) => p !== null)) {
+        if (previewEl) previewEl.textContent = "比較先キャラ: なし";
         document.getElementById("tableContainer").innerHTML =
-          `<div class="empty-msg">「${targetSlot ? targetSlot.name : "選択枠"}」には保存データがありません</div>`;
+          `<div class="empty-msg">「${targetSlot ? escapeHtml(targetSlot.name) : "選択枠"}」には保存データがありません</div>`;
         return;
       }
 
+      if (previewEl) {
+        previewEl.textContent = `比較先（${targetSlot.name}）: ${getPartySummaryText(savedParty)}`;
+      }
+
       const savedActive = [];
-      targetSlot.party.forEach((cIdx, sIdx) => {
+      savedParty.forEach((cIdx, sIdx) => {
         if (cIdx !== null && masterData[cIdx]) {
           savedActive.push({ slot: sIdx, chara: masterData[cIdx] });
         }
       });
 
+      const savedToggles = normalizePassiveToggles(targetSlot ? targetSlot.passiveToggles : null);
       const savedResults = savedActive.map((mem) => {
         let atk = 0, hp = 0, def = 0, spd = 0, sp = 0, crt = 0;
         savedActive.forEach((other) => {
-          if (isApplicable(other.chara, mem.chara)) {
-            atk += other.chara.atk;
-            hp += other.chara.hp;
-            def += other.chara.def;
-            spd += other.chara.spd;
-            sp += other.chara.sp;
-            crt += other.chara.crt;
-          }
+          const got = sumApplicableStats(other.chara, mem.chara, other.slot, savedToggles);
+          atk += got.atk; hp += got.hp; def += got.def; spd += got.spd; sp += got.sp; crt += got.crt;
         });
         return { ...mem, stats: { atk, hp, def, spd, sp, crt } };
       });
@@ -1287,11 +2393,11 @@
           <table class="result-table">
             <thead>
               <tr>
-                <th style="text-align:left; padding-left:6px;">キャラ</th>
+                <th>キャラ</th>
                 <th>攻撃</th>
                 <th>HP</th>
                 <th>防御</th>
-                <th>素早さ</th>
+                <th>素早</th>
                 <th>SP</th>
                 <th>Crt</th>
               </tr>
@@ -1300,20 +2406,23 @@
       `;
 
       currentResults.forEach((res) => {
-        const savedMatch = savedResults.find((s) => s.slot === res.slot);
+        const savedMatch =
+          savedResults.find((s) => s.chara.id && res.chara.id && s.chara.id === res.chara.id) ||
+          savedResults.find((s) => s.slot === res.slot);
+        const targetChara = savedMatch ? savedMatch.chara : null;
         const sStats = savedMatch ? savedMatch.stats : { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
 
         function renderDiff(cur, sav) {
-          const diff = cur - sav;
-          let diffHtml = '<span class="diff-eq">±0%</span>';
-          if (diff > 0) diffHtml = `<span class="diff-pos">▲+${diff}%</span>`;
-          else if (diff < 0) diffHtml = `<span class="diff-neg">▼${diff}%</span>`;
-          return `+${cur}% ${diffHtml}`;
+          const diff = Math.round((cur - sav) * 10) / 10;
+          let diffHtml = '<span class="diff-eq">±0</span>';
+          if (diff > 0) diffHtml = `<span class="diff-pos">▲+${formatPctValue(diff)}</span>`;
+          else if (diff < 0) diffHtml = `<span class="diff-neg">▼${formatPctValue(diff)}</span>`;
+          return `${formatSignedPct(cur)}${diffHtml}`;
         }
 
         html += `
           <tr>
-            <td class="chara-name-cell" title="${res.chara.name}" onclick="openDetailModal(${res.slot})">${res.chara.name}</td>
+            ${renderComparePairCell(res.slot, res.chara, targetChara)}
             <td class="val-cell">${renderDiff(res.stats.atk, sStats.atk)}</td>
             <td class="val-cell">${renderDiff(res.stats.hp, sStats.hp)}</td>
             <td class="val-cell">${renderDiff(res.stats.def, sStats.def)}</td>
@@ -1337,7 +2446,7 @@
         const row = document.createElement("div");
         row.className = "base-input-row";
         row.innerHTML = `
-          <div class="base-row-label" title="${chara.name}">${chara.name}</div>
+          <div class="base-row-label" title="${escapeAttr(chara.name)}">${escapeAttr(chara.name)}</div>
           <div class="base-stat-grid">
             <input type="number" class="base-stat-input" placeholder="攻" value="${baseStats[i].atk || ""}" oninput="updateBaseStat(${i}, 'atk', this.value)">
             <input type="number" class="base-stat-input" placeholder="HP" value="${baseStats[i].hp || ""}" oninput="updateBaseStat(${i}, 'hp', this.value)">
@@ -1352,8 +2461,9 @@
     }
 
     window.updateBaseStat = function(slotIdx, statKey, val) {
-      baseStats[slotIdx][statKey] = Number(val) || 0;
+      baseStats[slotIdx][statKey] = parseNum(val);
       recalculatePassives();
+      saveCurrentPartyState();
     };
 
     function renderStatCalcTable(results) {
@@ -1362,11 +2472,11 @@
           <table class="result-table">
             <thead>
               <tr>
-                <th style="text-align:left; padding-left:6px;">キャラ</th>
+                <th>キャラ</th>
                 <th>攻撃</th>
                 <th>HP</th>
                 <th>防御</th>
-                <th>素早さ</th>
+                <th>素早</th>
                 <th>SP</th>
                 <th>Crt</th>
               </tr>
@@ -1378,7 +2488,7 @@
         const calcFinal = (base, pct) => (!base ? "-" : Math.floor(base * (1 + pct / 100)).toLocaleString());
         html += `
           <tr>
-            <td class="chara-name-cell" title="${res.chara.name}" onclick="openDetailModal(${res.slot})">${res.chara.name}</td>
+            ${renderCharaNameCell(res.slot, res.chara)}
             <td class="val-cell">${calcFinal(b.atk, res.stats.atk)}</td>
             <td class="val-cell">${calcFinal(b.hp, res.stats.hp)}</td>
             <td class="val-cell">${calcFinal(b.def, res.stats.def)}</td>
@@ -1399,7 +2509,104 @@
       return names.length > 0 ? names.join(" / ") : "未設定";
     }
 
+    window.openAddCharaModal = function() {
+      if (!isMasterUser(currentUser)) return alert("マスターアカウントのみ利用できます");
+      document.getElementById("addCharaForm").reset();
+      document.getElementById("newCharaRange").value = "全般";
+      ["newCharaAtk", "newCharaHp", "newCharaDef", "newCharaSpd", "newCharaSp", "newCharaCrt"].forEach((id) => {
+        document.getElementById(id).value = "0";
+      });
+      document.getElementById("newCharaRange2").value = "";
+      ["newCharaAtk2", "newCharaHp2", "newCharaDef2", "newCharaSpd2", "newCharaSp2", "newCharaCrt2"].forEach((id) => {
+        document.getElementById(id).value = "0";
+      });
+      document.getElementById("addCharaModal").style.display = "flex";
+    };
+
+    document.getElementById("addCharaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isMasterUser(currentUser)) {
+        setStatus("マスターアカウントのみ追加できます", "error");
+        return;
+      }
+
+      const name = document.getElementById("newCharaName").value.trim();
+      if (!name) return;
+
+      const tribe = document.getElementById("newCharaTribe").value;
+      const element = document.getElementById("newCharaElement").value;
+      const range = document.getElementById("newCharaRange").value.trim() || "全般";
+      const range2 = document.getElementById("newCharaRange2").value;
+      const imageUrl = document.getElementById("newCharaImageUrl").value.trim();
+      if (imageUrl && !isHttpsImageUrl(imageUrl)) {
+        setStatus("画像URLは https:// で始まるURLを入力してください（http の画像は表示されません）", "error");
+        return;
+      }
+
+      const built = buildPassivePayload(
+        range,
+        {
+          atk: parseNum(document.getElementById("newCharaAtk").value),
+          hp: parseNum(document.getElementById("newCharaHp").value),
+          def: parseNum(document.getElementById("newCharaDef").value),
+          spd: parseNum(document.getElementById("newCharaSpd").value),
+          sp: parseNum(document.getElementById("newCharaSp").value),
+          crt: parseNum(document.getElementById("newCharaCrt").value)
+        },
+        range2,
+        {
+          atk: parseNum(document.getElementById("newCharaAtk2").value),
+          hp: parseNum(document.getElementById("newCharaHp2").value),
+          def: parseNum(document.getElementById("newCharaDef2").value),
+          spd: parseNum(document.getElementById("newCharaSpd2").value),
+          sp: parseNum(document.getElementById("newCharaSp2").value),
+          crt: parseNum(document.getElementById("newCharaCrt2").value)
+        }
+      );
+      if (built.error) {
+        setStatus(built.error, "error");
+        return;
+      }
+
+      const payload = {
+        name,
+        tribe,
+        element,
+        range: built.legacy.range,
+        atk: built.legacy.atk,
+        hp: built.legacy.hp,
+        def: built.legacy.def,
+        spd: built.legacy.spd,
+        sp: built.legacy.sp,
+        crt: built.legacy.crt,
+        createdAt: serverTimestamp(),
+        createdBy: currentUser.email || ""
+      };
+      if (built.passives) {
+        payload.passives = built.passives;
+      }
+      if (imageUrl) {
+        payload.imageUrl = imageUrl;
+      }
+
+      const btn = document.getElementById("saveNewCharaBtn");
+      btn.disabled = true;
+      setStatus("キャラクターを追加中...");
+      try {
+        await addDoc(collection(db, "characters"), payload);
+        closeModal("addCharaModal");
+        await loadCharactersFromFirestore();
+        setStatus(`「${name}」を追加しました`, "success");
+      } catch (err) {
+        console.error(err);
+        setStatus(err.message || "追加に失敗しました", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     window.openSaveModal = function() {
+      if (!currentUser || !isApproved) return alert("承認完了後に利用できます");
       if (!party.some((p) => p !== null)) return alert("保存するキャラが選択されていません");
       const container = document.getElementById("saveSlotList");
       container.innerHTML = "";
@@ -1413,8 +2620,8 @@
               <input type="radio" name="saveTarget" value="${idx}" ${checked} onchange="setSaveTarget(${idx})"> 枠 ${idx + 1}
             </label>
           </div>
-          <div class="slot-item-summary">${getPartySummaryText(slot.party)}</div>
-          <input type="text" class="modal-input" id="slotNameInput_${idx}" value="${slot.name}" placeholder="パーティ名">
+          <div class="slot-item-summary">${escapeHtml(getPartySummaryText(getSavedPartyIndices(slot)))}</div>
+          <input type="text" class="modal-input" id="slotNameInput_${idx}" value="${escapeAttr(slot.name)}" placeholder="パーティ名">
         `;
         container.appendChild(card);
       });
@@ -1425,34 +2632,45 @@
       selectedSaveTargetSlot = idx;
     };
 
-    window.executeSave = function() {
+    window.executeSave = async function() {
+      if (!currentUser || !isApproved) return alert("承認完了後に利用できます");
       const nameInput = document.getElementById(`slotNameInput_${selectedSaveTargetSlot}`).value.trim();
       const slotName = nameInput || `パーティ ${selectedSaveTargetSlot + 1}`;
       savedSlots[selectedSaveTargetSlot] = {
         id: selectedSaveTargetSlot,
         name: slotName,
         party: [...party],
-        baseStats: JSON.parse(JSON.stringify(baseStats))
+        partyIds: partyToIds(party),
+        baseStats: JSON.parse(JSON.stringify(baseStats)),
+        passiveToggles: JSON.parse(JSON.stringify(passiveToggles))
       };
-      localStorage.setItem("passive_saved_slots_v1", JSON.stringify(savedSlots));
-      updateCompareHeaderSelect();
+
       closeModal("saveModal");
-      setStatus(`枠${selectedSaveTargetSlot + 1} [${slotName}] に保存しました`, "success");
+      try {
+        await saveUserSavedSlots(currentUser, savedSlots);
+        updateCompareHeaderSelect();
+        setStatus(`枠${selectedSaveTargetSlot + 1} [${slotName}] を保存しました`, "success");
+      } catch (err) {
+        console.error(err);
+        updateCompareHeaderSelect();
+        setStatus("端末保存完了（クラウド同期に失敗しました）", "error");
+      }
     };
 
     window.openLoadModal = function() {
+      if (!currentUser || !isApproved) return alert("承認完了後に利用できます");
       const container = document.getElementById("loadSlotList");
       container.innerHTML = "";
       savedSlots.forEach((slot, idx) => {
         const card = document.createElement("div");
         card.className = "slot-item-card";
-        const count = slot.party.filter((p) => p !== null).length;
+        const count = getSavedPartyIndices(slot).filter((p) => p !== null).length;
         card.innerHTML = `
           <div class="slot-item-header">
-            <div class="slot-item-title">${slot.name} (${count}/5体)</div>
+            <div class="slot-item-title">${escapeAttr(slot.name)} (${count}/5体)</div>
             <button type="button" class="action-btn btn-load" style="padding:3px 9px;" ${count === 0 ? "disabled" : ""} onclick="loadSlot(${idx})">読込</button>
           </div>
-          <div class="slot-item-summary">${getPartySummaryText(slot.party)}</div>
+          <div class="slot-item-summary">${escapeHtml(getPartySummaryText(getSavedPartyIndices(slot)))}</div>
         `;
         container.appendChild(card);
       });
@@ -1462,14 +2680,29 @@
     window.loadSlot = function(slotIdx) {
       const target = savedSlots[slotIdx];
       if (!target) return;
-      party = [...target.party];
+      let unknownCount = 0;
+      const missingSlots = [];
+      if (Array.isArray(target.partyIds) && masterData.length > 0) {
+        const resolved = idsToParty(target.partyIds);
+        party = resolved.party;
+        unknownCount = resolved.unknown;
+        target.partyIds.forEach((id, i) => { if (id !== null && party[i] === null) missingSlots.push(i); });
+      } else {
+        party = [...(target.party || [null, null, null, null, null])];
+      }
       if (target.baseStats) baseStats = JSON.parse(JSON.stringify(target.baseStats));
+      passiveToggles = normalizePassiveToggles(target.passiveToggles);
+      missingSlots.forEach((i) => {
+        baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
+        passiveToggles[i] = [true, true];
+      });
       for (let i = 0; i < 5; i++) updateSlotCardUI(i);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
       recalculatePassives();
+      saveCurrentPartyState();
       closeModal("loadModal");
-      setStatus(`[${target.name}] を読み込みました`, "success");
+      setStatus(unknownCount > 0 ? `[${target.name}] を読み込みました（見つからないキャラ ${unknownCount} 体は空枠にしました）` : `[${target.name}] を読み込みました`, "success");
     };
 
     function updateCompareHeaderSelect() {
@@ -1478,7 +2711,7 @@
       savedSlots.forEach((slot, idx) => {
         const opt = document.createElement("option");
         opt.value = idx;
-        const count = slot.party.filter((p) => p !== null).length;
+        const count = getSavedPartyIndices(slot).filter((p) => p !== null).length;
         opt.textContent = `枠${idx + 1}: ${slot.name} (${count}体)`;
         sel.appendChild(opt);
       });
@@ -1486,25 +2719,66 @@
 
     window.clearParty = function() {
       party = [null, null, null, null, null];
+      baseStats = createEmptyBaseStats();
+      passiveToggles = createDefaultPassiveToggles();
       for (let i = 0; i < 5; i++) updateSlotCardUI(i);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
       recalculatePassives();
+      saveCurrentPartyState();
     };
 
     window.openDetailModal = function(slotIdx) {
       const charaIdx = party[slotIdx];
       if (charaIdx === null || !masterData[charaIdx]) return;
       const chara = masterData[charaIdx];
+      const mImg = document.getElementById("mImg");
+      if (chara.imageUrl) {
+        mImg.src = chara.imageUrl;
+        mImg.alt = chara.name;
+        mImg.classList.add("visible");
+        mImg.onerror = () => mImg.classList.remove("visible");
+      } else {
+        mImg.src = "";
+        mImg.classList.remove("visible");
+      }
       document.getElementById("mName").textContent = chara.name;
       document.getElementById("mSub").textContent = `[${chara.tribe || "種族不明"}] / [${chara.element || "属性不明"}]`;
-      document.getElementById("mAtk").textContent = `${chara.atk}%`;
-      document.getElementById("mHp").textContent = `${chara.hp}%`;
-      document.getElementById("mDef").textContent = `${chara.def}%`;
-      document.getElementById("mSpd").textContent = `${chara.spd}%`;
-      document.getElementById("mSp").textContent = `${chara.sp}%`;
-      document.getElementById("mCrt").textContent = `${chara.crt}%`;
-      document.getElementById("mRange").textContent = chara.range || "全般";
+      const passives = getPassives(chara);
+      const box = document.getElementById("mPassives");
+      box.innerHTML = "";
+      passives.forEach((pp, idx) => {
+        const stats = document.createElement("div");
+        stats.className = "modal-stats";
+        [
+          `攻撃: ${formatPctValue(pp.atk)}%`,
+          `HP: ${formatPctValue(pp.hp)}%`,
+          `防御: ${formatPctValue(pp.def)}%`,
+          `素早さ: ${formatPctValue(pp.spd)}%`,
+          `SP: ${formatPctValue(pp.sp)}%`,
+          `Crt: ${formatPctValue(pp.crt)}%`
+        ].forEach((text) => {
+          const cell = document.createElement("div");
+          cell.textContent = text;
+          stats.appendChild(cell);
+        });
+        const rangeBox = document.createElement("div");
+        rangeBox.className = "modal-range";
+        const rangeStrong = document.createElement("strong");
+        rangeStrong.textContent = passives.length > 1 ? `パッシブ${idx + 1} 対象範囲:` : "対象範囲:";
+        rangeBox.appendChild(rangeStrong);
+        rangeBox.appendChild(document.createTextNode(` ${pp.range || "全般"}`));
+        if (!isPassiveEnabled(slotIdx, idx)) {
+          stats.classList.add("modal-passive-off");
+          rangeBox.classList.add("modal-passive-off");
+          const badge = document.createElement("span");
+          badge.className = "passive-off-badge";
+          badge.textContent = "OFF（計算対象外）";
+          rangeStrong.appendChild(badge);
+        }
+        box.appendChild(stats);
+        box.appendChild(rangeBox);
+      });
       document.getElementById("detailModal").style.display = "flex";
     };
 
@@ -1533,7 +2807,6 @@
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       setStatus("Googleログインを確認中...");
       try {
-        isGuestMode = false;
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
         setStatus(err.message || "Googleログインに失敗しました", "error");
@@ -1546,7 +2819,6 @@
       const password = passwordInput.value;
       setStatus(isSignupMode ? "作成中..." : "ログイン中...");
       try {
-        isGuestMode = false;
         if (isSignupMode) {
           await createUserWithEmailAndPassword(auth, email, password);
         } else {
@@ -1557,48 +2829,35 @@
       }
     });
 
-    document.getElementById("guestEnterBtn").addEventListener("click", () => {
-      isGuestMode = true;
-      userChip.textContent = "ゲスト";
-      authActionBtn.textContent = "ログイン";
-      showCalcView();
-      if (masterData.length === 0) loadCharactersFromFirestore();
-    });
-
     authActionBtn.addEventListener("click", async () => {
       if (currentUser) {
         await signOut(auth);
-      } else {
-        showAuthView();
       }
     });
 
-    document.getElementById("reloadDataBtn").addEventListener("click", () => {
+    pendingLogoutBtn.addEventListener("click", async () => {
+      if (currentUser) {
+        await signOut(auth);
+      }
+    });
+
+    recheckApprovalBtn.addEventListener("click", async () => {
+      if (currentUser) {
+        await applyUserSession(currentUser);
+      }
+    });
+
+    reloadDataBtn.addEventListener("click", () => {
       loadCharactersFromFirestore();
     });
 
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (user) {
-        isGuestMode = false;
-        userChip.textContent = user.email || user.displayName || "ログイン中";
-        authActionBtn.textContent = "ログアウト";
-        showCalcView();
-        loadCharactersFromFirestore();
-      } else if (!isGuestMode) {
-        userChip.textContent = "ゲスト";
-        authActionBtn.textContent = "ログイン";
-        showAuthView();
-      }
+    onAuthStateChanged(auth, async (user) => {
+      await applyUserSession(user);
     });
-
-    const localSlots = localStorage.getItem("passive_saved_slots_v1") || localStorage.getItem("usp_saved_slots_v1");
-    if (localSlots) {
-      try { savedSlots = JSON.parse(localSlots); } catch (e) {}
-    }
 
     initSlotGridDOM();
     updateCompareHeaderSelect();
+    loadUiSettings();
   </script>
 </body>
 </html>
