@@ -989,6 +989,19 @@
       border-top: 1px solid var(--border);
       line-height: 1.35;
     }
+
+    .view-tabs { position: sticky; top: 0; z-index: 30; background: var(--surface); padding: 6px 0; }
+    #toggleSetupBtn { display: none; width: 100%; margin-bottom: 6px; }
+    .equip-select-grid { display: grid; grid-template-columns: 1fr; gap: 5px; margin-bottom: 6px; }
+    .equip-summary { font-size: 0.6rem; color: var(--text-sub); line-height: 1.45; margin: 2px 0 6px; }
+    @media (max-width: 640px) {
+      #calcSection.compact-top #partySetupArea { display: none; }
+      #calcSection.compact-top.setup-expanded #partySetupArea { display: block; }
+      #calcSection.compact-top #toggleSetupBtn { display: block; }
+      .equip-grid { grid-template-columns: repeat(2, 1fr); }
+      .equip-field input, .equip-field select { font-size: 0.78rem; padding: 7px 4px; text-align: left; }
+      .view-tab { font-size: 0.62rem; padding: 8px 2px; }
+    }
   </style>
 </head>
 <body>
@@ -998,6 +1011,7 @@
       <div class="top-actions">
         <span class="user-chip" id="userChip">未ログイン</span>
         <button type="button" class="mini-btn master-btn" id="addCharaBtn" style="display: none;" onclick="openAddCharaModal()">＋ キャラ追加</button>
+        <button type="button" class="mini-btn master-btn" id="addEquipBtn" style="display: none;" onclick="openAddEquipModal()">＋ 装備追加</button>
         <button type="button" class="mini-btn" id="reloadDataBtn" style="display: none;">↻ 再読込</button>
         <button type="button" class="mini-btn" id="authActionBtn" style="display: none;">ログアウト</button>
       </div>
@@ -1040,6 +1054,7 @@
     </div>
 
     <div id="calcSection" style="display: none;">
+      <div id="partySetupArea">
       <div class="action-bar">
         <button type="button" class="action-btn btn-save" onclick="openSaveModal()">💾 PT保存</button>
         <button type="button" class="action-btn btn-load" onclick="openLoadModal()">📂 PT読込</button>
@@ -1100,6 +1115,8 @@
       </div>
 
       <div class="slot-grid" id="slotGrid"></div>
+      </div>
+      <button type="button" class="mini-btn" id="toggleSetupBtn" onclick="togglePartySetup()">編成・フィルタを表示</button>
 
       <div class="view-tabs">
         <div id="tabPercent" class="view-tab active" onclick="setViewMode('percent')">補正率 (%)</div>
@@ -1127,10 +1144,10 @@
         <div style="font-size:0.64rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">ステータス / 装備 / スキル（枠ごと）</div>
         <div id="equipInputRows"></div>
         <div class="formula-note">
-          最終攻撃 = floor((基礎攻撃 + 装備攻撃固定値) × (1 + (パッシブ攻撃% + 装備攻撃%) / 100))<br>
-          最終防御 = floor((基礎防御 + 装備防御固定値) × (1 + (パッシブ防御% + 装備防御%) / 100))<br>
-          最終Crt = floor(基礎Crt × (1 + パッシブCrt% / 100)) + 装備Crt<br>
-          基礎攻撃・基礎防御・基礎Crtは「実数値計算」タブの基礎ステータスと共用です。スキル属性が未設定の場合はキャラ属性を使います。
+          最終攻撃 = floor((基礎攻撃 + 武器攻撃 + タリスマン攻撃 + 覚醒攻撃 + ルーン攻撃) × (1 + パッシブ攻撃% / 100))<br>
+          最終防御・最終Crtも同様（基礎 + 武器 + タリスマン + 覚醒 + ルーン）× パッシブ%です。<br>
+          装備ステータスは素体最大値（覚醒・ルーンなし）です。覚醒値とルーンは実数値で手入力してください。<br>
+          スキルは選択した装備スキルを使います。未装備・スキル未登録の場合はキャラ属性・威力100%です。
         </div>
       </div>
 
@@ -1214,6 +1231,15 @@
           </div>
         </div>
         <div class="field">
+          <label for="newCharaWeaponType">武器タイプ（装備できる武器）</label>
+          <select id="newCharaWeaponType">
+            <option value="">未設定（全タイプ表示）</option>
+            <option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option>
+            <option value="杖">杖</option><option value="弓矢">弓矢</option><option value="爪">爪</option>
+            <option value="牙">牙</option><option value="羽">羽</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="newCharaRange">パッシブ1：対象範囲</label>
           <input id="newCharaRange" type="text" value="全般" placeholder="例：全般 / 同属性 / 神族" />
         </div>
@@ -1280,6 +1306,41 @@
         <div style="display:flex; gap:6px; justify-content:center; margin-top:10px;">
           <button type="button" class="modal-close-btn" style="background:#334155;" onclick="closeModal('addCharaModal')">キャンセル</button>
           <button type="submit" class="modal-close-btn" id="saveNewCharaBtn">登録する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <div id="addEquipModal" class="modal-overlay" onclick="closeModal('addEquipModal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 10px; font-size:0.92rem; color:#fde68a;">装備追加（マスター限定）</h3>
+      <form id="addEquipForm">
+        <div class="field"><label for="newEquipName">装備名 *</label><input id="newEquipName" type="text" required placeholder="例：〇〇の剣" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="field"><label for="newEquipKind">種別</label>
+            <select id="newEquipKind" onchange="onEquipKindChange()"><option value="weapon">武器</option><option value="talisman">タリスマン</option></select></div>
+          <div class="field"><label for="newEquipWeaponType">武器タイプ</label>
+            <select id="newEquipWeaponType"><option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option><option value="杖">杖</option><option value="弓矢">弓矢</option><option value="爪">爪</option><option value="牙">牙</option><option value="羽">羽</option></select></div>
+        </div>
+        <div class="stat-form-grid">
+          <div class="field" style="margin-bottom:0;"><label for="newEquipAtk">攻撃</label><input id="newEquipAtk" type="number" step="any" value="0" /></div>
+          <div class="field" style="margin-bottom:0;"><label for="newEquipDef">防御</label><input id="newEquipDef" type="number" step="any" value="0" /></div>
+          <div class="field" style="margin-bottom:0;"><label for="newEquipHp">HP</label><input id="newEquipHp" type="number" step="any" value="0" /></div>
+          <div class="field" style="margin-bottom:0;"><label for="newEquipSp">SP</label><input id="newEquipSp" type="number" step="any" value="0" /></div>
+          <div class="field" style="margin-bottom:0;"><label for="newEquipSpd">素早さ</label><input id="newEquipSpd" type="number" step="any" value="0" /></div>
+          <div class="field" style="margin-bottom:0;"><label for="newEquipCrt">C発生</label><input id="newEquipCrt" type="number" step="any" value="0" /></div>
+        </div>
+        <div class="field"><label for="newEquipSkillName">スキル名（任意）</label><input id="newEquipSkillName" type="text" placeholder="例：アクア" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="field"><label for="newEquipSkillElement">スキル属性</label>
+            <select id="newEquipSkillElement"><option value="">未設定</option><option value="火属性">火属性</option><option value="水属性">水属性</option><option value="雷属性">雷属性</option><option value="風属性">風属性</option><option value="光属性">光属性</option><option value="闇属性">闇属性</option><option value="無属性">無属性</option></select></div>
+          <div class="field"><label for="newEquipSkillPower">スキル威力（%）</label><input id="newEquipSkillPower" type="number" step="any" value="100" /></div>
+        </div>
+        <div class="field"><label for="newEquipImageUrl">画像URL（任意）</label><input id="newEquipImageUrl" type="url" placeholder="https://..." /></div>
+        <div style="display:flex; gap:6px; justify-content:center; margin-top:10px;">
+          <button type="button" class="modal-close-btn" style="background:#334155;" onclick="closeModal('addEquipModal')">キャンセル</button>
+          <button type="submit" class="modal-close-btn" id="saveNewEquipBtn">登録する</button>
         </div>
       </form>
     </div>
@@ -1375,8 +1436,261 @@
       return 1.0;
     }
 
+
+    const WEAPON_TYPES = ["剣", "槍", "鈍器", "杖", "弓矢", "爪", "牙", "羽"];
+    // 初期装備データ: もんばす攻略wiki 装備（武器）一覧 / 装備（タリスマン）一覧の最大値（素体最大値、覚醒・ルーンなし）。
+    // 列: [名前, 武器タイプ, 攻撃, 防御, 素早さ, HP, SP, C発生, スキル名, スキル属性, スキル威力]
+    const BUILTIN_WEAPON_ROWS = [
+      ["守護剣ゼフィール","剣",4470,4050,2250,3720,3510,27,"スピリットレゾナンス","風属性",80],
+      ["奈落の双牙","牙",4110,2940,1860,6840,1650,10,"","",100],
+      ["キャンディーファング","牙",3150,3570,1530,5670,3360,13,"","",100],
+      ["イノセントソード","剣",3840,2280,3870,3150,3870,26,"","",100],
+      ["フロストエンブレイス","剣",4260,2790,3570,3360,2940,23,"","",100],
+      ["白銀聖弓バスティオン","弓矢",2190,4680,2640,2340,4410,13,"","",100],
+      ["アンノウンダガー","剣",4410,1740,4260,2820,2970,32,"","",100],
+      ["デュランダル","剣",3900,2580,3660,3180,2730,22,"","",100],
+      ["サキュバスの牙","牙",2430,2970,1920,5160,3570,14,"","",100],
+      ["マルバスの牙","牙",4050,3060,1650,5430,1740,11,"","",100],
+      ["コズミックバスター","鈍器",4560,3060,60,3870,4170,21,"","",100],
+      ["カーニバルロッド","杖",3120,2610,3510,3210,3210,9,"","",100],
+      ["風渦の杖","杖",3270,2910,2490,3030,3870,7,"","",100],
+      ["ベヒモスの牙","牙",3630,3240,1620,5460,1620,12,"","",100],
+      ["因果弓","弓矢",3630,1740,5040,2280,2850,22,"","",100],
+      ["腐食の毒牙","牙",3420,3540,1140,5760,1680,16,"","",100],
+      ["オブシディアンハンマー","鈍器",4980,5160,210,4080,960,27,"","",100],
+      ["堕天使の杖","杖",3270,3030,2340,2580,3960,3,"","",100],
+      ["エメラルドダガー","剣",3390,3090,2610,3360,2670,13,"","",100],
+      ["ロイヤル・フライスワッター","杖",1830,3060,3120,2190,4830,12,"","",100],
+      ["暴食獣の牙","牙",3570,3240,1470,5310,1440,15,"","",100],
+      ["ギガテウムファング","牙",3120,3720,390,7020,720,9,"","",100],
+      ["グレイシャーウィング","羽",2790,2790,4470,2070,2850,6,"","",100],
+      ["ノーブルウィング","羽",2580,2520,4770,2100,2970,9,"","",100],
+      ["ジャスティスガベル","鈍器",4410,3570,330,4680,1860,21,"","",100],
+      ["マジカルキーロッド","杖",2940,2670,2160,2910,4170,5,"","",100],
+      ["氷碧龍の爪","爪",3150,2340,3360,3870,2040,30,"","",100],
+      ["ドラコファング","牙",4020,2940,1770,5040,960,16,"","",100],
+      ["白獅子の爪","爪",3420,1710,3570,3720,2220,31,"","",100],
+      ["呪槍ディアボロ","槍",4470,1470,4530,1770,2370,17,"","",100],
+      ["マジカルハートソード","剣",3330,2670,1830,3660,3060,22,"","",100],
+      ["草薙剣","剣",4170,1620,3900,2790,2070,29,"","",100],
+      ["ヘルメスの杖","杖",3240,2010,2790,2670,3690,8,"","",100],
+      ["闇狩の爪","爪",4020,1530,3780,3510,1560,34,"","",100],
+      ["デスリーパー","鈍器",4890,3060,810,4170,1350,28,"","",100],
+      ["ホワイトハンクマー","鈍器",3630,3360,540,3750,2970,12,"","",100],
+      ["冥幽の杖","杖",1770,3360,1320,3180,4620,6,"","",100],
+      ["デビルズクロー","爪",3960,1410,3810,3660,1380,36,"","",100],
+      ["炎雷の杖","杖",3570,2460,2370,2430,3360,9,"","",100],
+      ["飛縁魔の煙管","鈍器",3330,2820,2190,3180,2640,17,"","",100],
+      ["深海の宝弓","弓矢",2880,2280,3630,2370,3000,12,"","",100],
+      ["アズライトブレイド","剣",4350,2940,570,3330,2910,25,"","",100],
+      ["シルフワンド","杖",1260,3480,2850,2370,4140,3,"","",100],
+      ["ホーリーラブリュス","鈍器",3450,3510,1470,3840,1800,19,"","",100],
+      ["王家の牙","牙",2940,2310,1350,4800,2670,8,"","",100],
+      ["ロストスリンガー","弓矢",3540,1740,3930,2220,2610,19,"","",100],
+      ["メシアウィング","羽",2580,2370,4320,1920,2850,7,"","",100],
+      ["ヴォルタリアプルマ","羽",3210,1740,4950,1590,2490,11,"","",100],
+      ["ロンギヌスの槍","槍",3810,1470,4260,2040,2370,17,"","",100],
+      ["誘惑の牙","牙",3060,2460,2130,4200,2100,8,"","",100],
+      ["ホルスウィング","羽",2190,2130,4560,1980,3060,7,"","",100],
+      ["グリムヴァーナ","羽",2160,2250,4950,1830,2730,9,"","",100],
+      ["オーメンロッド","杖",1740,3450,1230,3060,4410,6,"","",100],
+      ["相反する漆黒の輝き","牙",3810,2160,1620,4170,2070,12,"","",100],
+      ["大天使の翼","羽",3510,2130,4170,1560,2460,10,"","",100],
+      ["雷炎槍ディザスター","槍",4290,1230,4560,1980,1740,21,"","",100],
+      ["ホルスアーチャー","弓矢",3360,1410,4170,1860,2880,14,"","",100],
+      ["フェアリーウイング","羽",2160,2460,3840,2250,2970,5,"","",100],
+      ["ホーリーロッド","杖",1410,3810,1530,2760,4110,4,"","",100],
+      ["魔爪ケラヴノス","爪",4020,960,4230,2460,1950,40,"","",100],
+      ["雷斧パラシュ","鈍器",4110,2520,1830,3630,1470,23,"","",100],
+      ["レイジハンマー","鈍器",4470,3270,1020,3450,1350,28,"","",100],
+      ["凍てつく鉄槌","鈍器",3930,3330,750,4260,1260,21,"","",100],
+      ["ダークスレイブ","剣",3870,1860,2220,3840,1680,15,"","",100],
+      ["コールドファング","牙",2790,3750,1230,4620,1080,7,"","",100],
+      ["雷剣ドルジェ","剣",3690,1530,3780,2460,1950,22,"","",100],
+      ["雷槍カタストロフィ","槍",3960,1380,4290,1950,1830,26,"","",100],
+      ["フックのかぎ爪","爪",3630,1350,4140,3060,1230,29,"","",100],
+      ["エルフィンスピア","槍",3870,1440,4170,2010,1890,17,"","",100],
+      ["ホーリーシューター","弓矢",3330,1350,4560,2010,2130,21,"","",100],
+      ["草薙剣レプリカ","剣",3930,1380,3660,2550,1830,21,"","",100],
+      ["チャンドラダヌス","弓矢",3690,930,4050,2310,2340,21,"","",100],
+      ["白耀の聖爪","爪",3840,810,4740,2160,1650,37,"","",100],
+      ["ヘイトレッドソード","剣",3960,1680,2460,3150,1920,18,"","",100],
+      ["ブルーローズワンド","杖",1380,3060,2160,2880,3660,5,"","",100],
+      ["名刀薄氷","剣",4080,1200,3840,1770,2070,29,"","",100],
+      ["秋刀魚之瓊矛","槍",3630,1230,4080,1710,2310,25,"","",100],
+      ["ヴィーヴルの爪","爪",3600,1140,4290,2760,1170,35,"","",100],
+      ["雷轟龍の爪","爪",3570,1260,4170,2880,1080,39,"","",100],
+      ["ヘルハウンドの爪","爪",3930,810,4350,2430,1440,41,"","",100],
+      ["シンデレラソード","剣",2910,1080,3060,3600,2280,12,"","",100],
+      ["スカルウィング","羽",3570,1650,3690,2640,1290,13,"","",100],
+      ["マシュマロウィング","羽",1260,2460,3930,2460,2730,6,"","",100],
+      ["デスキート","弓矢",3630,1050,4200,2100,1830,20,"","",100],
+      ["生命の杖","杖",1260,3360,1620,2940,3630,2,"","",100],
+      ["怒りのマントンハンマー","鈍器",4170,1920,1260,3930,1500,27,"","",100],
+      ["飛翔の戦斧","鈍器",3750,2220,2160,3300,1350,21,"","",100],
+      ["トゥインクルウィング","羽",1920,2610,3660,1950,2640,5,"","",100],
+      ["ドラキュラの牙","牙",3390,1290,1470,4500,2040,7,"","",100],
+      ["ビーストハンター","弓矢",3630,930,4410,1920,1860,24,"","",100],
+      ["虚無の杖","杖",2580,2760,1920,2760,2610,8,"","",100],
+      ["暴風獣の牙","牙",3060,1590,2010,4290,1680,16,"","",100],
+      ["雷神の戦棍","鈍器",3630,1890,2070,3330,1560,23,"","",100],
+      ["雷弓トニトルス","弓矢",3750,840,4230,1650,2010,23,"","",100],
+      ["屍焔槍","槍",3990,930,3810,1860,1740,21,"","",100],
+      ["デビルモーニングスター","鈍器",3870,2910,630,3540,1290,19,"","",100],
+      ["スウィートチョコフォーク","槍",3870,690,3120,3870,690,28,"","",100],
+      ["三日月宗近","剣",3990,1380,3630,1380,1770,20,"","",100],
+      ["稲妻の杖","杖",3540,2160,1470,2490,2460,7,"","",100],
+      ["ジェットブースター","剣",3210,1380,3120,3000,1380,8,"","",100],
+      ["冥界の翼","羽",2880,1650,3420,2220,1890,9,"","",100],
+      ["虹の翼","羽",2070,2070,4200,1320,2370,9,"","",100],
+      ["タロスハンマー","鈍器",4140,2370,660,3750,1050,24,"","",100],
+      ["鳳凰の弓","弓矢",3450,1020,3540,2220,1560,20,"","",100],
+      ["ヴィルデの弓","弓矢",1740,1170,3960,1860,3060,14,"","",100],
+      ["ハッピーモーニングスター","鈍器",3060,2670,660,2910,2370,18,"","",100],
+      ["ブリューナク","槍",3600,1140,3390,2100,1530,17,"","",100],
+      ["キュートネイル","爪",3840,630,3240,2460,1560,22,"","",100],
+      ["スイカクラッシャー","鈍器",4170,3060,390,3360,690,29,"","",100],
+      ["フォトンインパルス","羽",1710,1410,4710,1290,2490,13,"","",100],
+      ["魔槍イペオプ","槍",3810,870,3570,2190,1110,21,"","",100],
+      ["氷雪弓スカジ","弓矢",2580,1950,3210,960,2460,15,"","",100],
+      ["アビスアーチャー","弓矢",2850,1050,3630,1680,1860,19,"","",100],
+      ["死霊の杖","杖",3060,1590,1260,2190,2970,8,"","",100],
+      ["マジカルハンマー","鈍器",3540,1530,1110,2790,2070,30,"","",100],
+      ["フレアジャベリン","槍",3600,630,3150,2700,930,21,"","",100],
+      ["赤ずきんソード","剣",2670,2100,900,3900,1290,30,"","",100],
+      ["エレキジェットボウガン","弓矢",3120,630,3510,1920,1560,23,"","",100],
+      ["名刀正宗","剣",3810,1380,3510,1050,960,22,"","",100],
+      ["クラウソラス","剣",2160,2040,1740,2970,1770,9,"","",100],
+      ["獄炎の牙","牙",2940,1290,900,4260,1200,11,"","",100],
+      ["フリージングアックス","鈍器",2550,2790,630,3570,1020,14,"","",100],
+      ["方天画雷戟","槍",3510,630,3840,1500,1080,29,"","",100],
+      ["天命の杖","杖",1830,2490,750,2760,2640,3,"","",100],
+      ["アクアムーンロッド","杖",930,3090,750,1860,3840,3,"","",100],
+      ["機械天使の翼","羽",2280,1260,2850,2010,2070,9,"","",100],
+      ["ブレイズブレイド","剣",3270,2580,450,3120,960,11,"","",100],
+      ["デビルファング","牙",2280,1620,1080,4050,1320,10,"","",100],
+      ["特製お注射","槍",3630,1290,930,2670,1770,17,"","",100],
+      ["トライデント","槍",3240,1020,2070,2670,1230,20,"","",100],
+      ["デビルロッド","杖",2040,1830,1470,2130,2760,2,"","",100],
+      ["炎獅子奮迅斧","鈍器",2790,1710,840,3870,840,20,"","",100],
+      ["ライデンファング","牙",2670,1140,1290,3810,1140,13,"","",100],
+      ["アロンダイト","剣",1890,1860,1680,3030,1500,12,"","",100],
+      ["黒鬼の爪","爪",2460,810,2400,3360,930,26,"","",100],
+      ["ブラッディソード","剣",2010,1830,1710,2850,1500,12,"","",100],
+      ["鬼棍棒","鈍器",2610,2070,810,3660,690,19,"","",100],
+      ["ハデスバイデント","槍",3510,600,2370,1830,1470,19,"","",100],
+      ["七聖雷剣","剣",2100,1440,2040,2700,1290,17,"","",100],
+      ["アイスエッジ","爪",1320,1170,2280,3540,1080,23,"","",100],
+      ["月華の薙刀","槍",2910,870,2010,2460,1110,22,"","",100],
+      ["サイクロンスピア","槍",3120,630,2250,2160,1170,24,"","",100],
+      ["天日照鏡の杖","杖",1560,2040,1380,1980,2370,6,"","",100],
+      ["氷爪ツララ","爪",1200,1260,2250,3450,1170,24,"","",100],
+      ["虹夢の杖","杖",1170,2160,1470,2130,2250,6,"","",100],
+      ["暴風龍の翼","羽",1110,1380,2610,2070,1890,6,"","",100],
+      ["マジカルウイング","羽",1050,1500,2430,2130,1920,5,"","",100],
+      ["炎爪ホムラ","爪",1410,1110,2310,3270,900,26,"","",100],
+      ["セラフィムロッド","杖",870,2340,1380,2100,2100,3,"","",100],
+      ["テンペストバーン","弓矢",1980,570,3120,960,1860,15,"","",100],
+      ["マジカルハートステッキ","杖",630,2310,1260,1650,2400,3,"","",100],
+      ["月光の弓","弓矢",1710,630,2910,1260,1710,16,"","",100],
+      ["悪魔の弓","弓矢",1830,570,2880,1200,1620,17,"","",100]
+    ];
+    const BUILTIN_TALISMAN_ROWS = [
+      ["八咫鏡のタリスマン","タリスマン",2970,2970,1770,2820,2670,8,"","",100],
+      ["生命のタリスマン","タリスマン",2070,3060,1680,2850,2910,13,"","",100],
+      ["極光のタリスマン","タリスマン",2250,2340,2820,2340,2790,14,"","",100],
+      ["伯爵のタリスマン","タリスマン",3240,1830,2640,2310,2370,15,"","",100],
+      ["エッグタリスマン","タリスマン",1260,3090,2670,2400,2640,9,"","",100],
+      ["天魔のタリスマン","タリスマン",3540,1830,2760,1740,2130,17,"","",100],
+      ["蓮華のタリスマン","タリスマン",3390,2160,1830,1890,2460,10,"","",100],
+      ["初心者のタリスマン","タリスマン",2310,2310,2310,2310,2310,7,"リフレッシュオーラ","",100],
+      ["煌めきのタリスマン","タリスマン",3270,2460,2100,1800,1290,11,"","",100],
+      ["ペルソナのタリスマン","タリスマン",2670,2160,1950,1980,1920,13,"","",100],
+      ["ノクターン","タリスマン",3540,1830,2340,1620,1230,13,"","",100],
+      ["安息のタリスマン","タリスマン",870,3390,1350,2220,2730,3,"","",100],
+      ["思い出のタリスマン","タリスマン",1950,2910,570,2520,2160,7,"","",100],
+      ["嫉妬のタリスマン","タリスマン",3360,1260,2040,960,2370,16,"","",100],
+      ["荒くれ者のタリスマン","タリスマン",3330,2670,630,2160,1170,17,"バイオレントタフネス","",100],
+      ["邪神のタリスマン","タリスマン",1590,2220,870,1040,2070,8,"","",100],
+      ["覚醒のタリスマン","タリスマン",1290,1620,2040,1860,1890,7,"覚醒","",100],
+      ["拳のタリスマン","タリスマン",2820,1950,960,1920,1050,11,"","",100],
+      ["翼のタリスマン","タリスマン",1170,1800,2160,1440,1770,8,"","",100],
+      ["猛毒のタリスマン","タリスマン",2160,1020,2070,1530,1050,12,"","",100],
+      ["慈愛のタリスマン","タリスマン",1140,1650,1200,2040,1470,7,"","",100],
+      ["烈火のタリスマン","タリスマン",1650,1260,960,2100,1350,10,"","",100],
+      ["八卦のタリスマン","タリスマン",1200,1620,870,1650,1950,8,"","",100],
+      ["清浄のタリスマン","タリスマン",1200,1800,960,1740,1380,8,"アクア","水属性",390],
+      ["飛翔のタリスマン","タリスマン",1230,930,2040,1740,1050,9,"","",100],
+      ["双竜のタリスマン","タリスマン",1650,1110,1260,2070,840,9,"サンダー","雷属性",390],
+      ["魔剣のタリスマン","タリスマン",2010,840,1410,1200,1140,12,"","",100],
+      ["聖剣のタリスマン","タリスマン",1890,1140,1350,1440,600,10,"","",100]
+    ];
+    function builtinEquipmentList() {
+      const mk = (row, kind) => ({
+        id: `builtin:${kind}:${row[0]}`, name: row[0], kind,
+        weaponType: kind === "talisman" ? "タリスマン" : row[1],
+        atk: row[2], def: row[3], spd: row[4], hp: row[5], sp: row[6], crt: row[7],
+        skillName: row[8] || "", skillElement: row[9] || "", skillPowerPct: row[10] === undefined ? 100 : row[10],
+        imageUrl: "", builtin: true
+      });
+      return BUILTIN_WEAPON_ROWS.map((r) => mk(r, "weapon")).concat(BUILTIN_TALISMAN_ROWS.map((r) => mk(r, "talisman")));
+    }
+    function normalizeEquipment(raw, id) {
+      const d = raw || {};
+      const kind = d.kind === "talisman" ? "talisman" : "weapon";
+      const elemRaw = String(d.skillElement || "").trim();
+      return {
+        id: String(id || d.id || ""),
+        name: String(d.name || ""),
+        kind,
+        weaponType: kind === "talisman" ? "タリスマン" : (WEAPON_TYPES.includes(d.weaponType) ? d.weaponType : ""),
+        atk: damageNum(d.atk), def: damageNum(d.def), spd: damageNum(d.spd),
+        hp: damageNum(d.hp), sp: damageNum(d.sp), crt: damageNum(d.crt),
+        skillName: String(d.skillName || ""),
+        skillElement: DAMAGE_SKILL_ELEMENTS.includes(elemRaw) ? elemRaw : (DAMAGE_SKILL_ELEMENTS.includes(elemRaw + "属性") ? elemRaw + "属性" : ""),
+        skillPowerPct: d.skillPowerPct === undefined || d.skillPowerPct === null || d.skillPowerPct === "" ? 100 : damageNum(d.skillPowerPct),
+        imageUrl: String(d.imageUrl || ""),
+        builtin: d.builtin === true
+      };
+    }
+    function mergeEquipmentLists(builtinList, firestoreList) {
+      const out = [];
+      const seen = new Set();
+      (firestoreList || []).forEach((e) => { const k = `${e.kind}:${e.name}`; if (!seen.has(k)) { seen.add(k); out.push(e); } });
+      (builtinList || []).forEach((e) => { const k = `${e.kind}:${e.name}`; if (!seen.has(k)) { seen.add(k); out.push(e); } });
+      return out;
+    }
+    function findEquipment(list, id) {
+      if (!id) return null;
+      return (list || []).find((e) => e.id === id) || null;
+    }
+    function filterWeaponsForChara(list, weaponType) {
+      const weapons = (list || []).filter((e) => e.kind === "weapon");
+      if (!weaponType || !WEAPON_TYPES.includes(weaponType)) return weapons;
+      return weapons.filter((e) => e.weaponType === weaponType);
+    }
+    function resolveSkill(setting, weapon, talisman, charaElement) {
+      const d = setting || {};
+      const source = d.skillSource === "talisman" ? "talisman" : "weapon";
+      const equip = source === "talisman" ? talisman : weapon;
+      if (equip && (equip.skillName || equip.skillElement)) {
+        return { source, name: equip.skillName || "", element: equip.skillElement || charaElement || "", powerPct: equip.skillPowerPct === undefined ? 100 : damageNum(equip.skillPowerPct) };
+      }
+      // 装備スキル未登録時は旧設定（skillElement/skillPowerPct）を引き継ぎ、無ければキャラ属性・威力100
+      return { source, name: "", element: d.skillElement || charaElement || "", powerPct: d.skillPowerPct === undefined ? 100 : damageNum(d.skillPowerPct) };
+    }
+    function calcFinalStatWithEquipment(baseValue, weaponStat, talismanStat, awakeStat, runeStat, passivePct, legacyPct) {
+      const sum = damageNum(baseValue) + damageNum(weaponStat) + damageNum(talismanStat) + damageNum(awakeStat) + damageNum(runeStat);
+      return Math.floor(sum * (1 + (damageNum(passivePct) + damageNum(legacyPct)) / 100));
+    }
+
     function createDefaultDamageSetting() {
       return {
+        weaponId: "",
+        talismanId: "",
+        skillSource: "weapon",
+        awakeAtk: 0, awakeDef: 0, awakeCrt: 0,
+        runeAtk: 0, runeDef: 0, runeCrt: 0,
         equipAtkFlat: 0,
         equipAtkPct: 0,
         equipDefFlat: 0,
@@ -1402,6 +1716,16 @@
       out.skillPowerPct = raw.skillPowerPct === undefined || raw.skillPowerPct === null || raw.skillPowerPct === ""
         ? 100
         : damageNum(raw.skillPowerPct);
+      out.weaponId = typeof raw.weaponId === "string" ? raw.weaponId : "";
+      out.talismanId = typeof raw.talismanId === "string" ? raw.talismanId : "";
+      out.skillSource = raw.skillSource === "talisman" ? "talisman" : "weapon";
+      out.awakeAtk = damageNum(raw.awakeAtk);
+      out.awakeDef = damageNum(raw.awakeDef);
+      out.awakeCrt = damageNum(raw.awakeCrt);
+      // 旧 equipAtkFlat/equipDefFlat/equipCrt はルーン欄へ移行（新欄が無い場合のみ）
+      out.runeAtk = raw.runeAtk === undefined ? out.equipAtkFlat : damageNum(raw.runeAtk);
+      out.runeDef = raw.runeDef === undefined ? out.equipDefFlat : damageNum(raw.runeDef);
+      out.runeCrt = raw.runeCrt === undefined ? out.equipCrt : damageNum(raw.runeCrt);
       const elemRaw = String(raw.skillElement || "").trim();
       if (DAMAGE_SKILL_ELEMENTS.includes(elemRaw)) out.skillElement = elemRaw;
       else if (elemRaw && DAMAGE_SKILL_ELEMENTS.includes(elemRaw + "属性")) out.skillElement = elemRaw + "属性";
@@ -1494,6 +1818,7 @@
     }
 
     let masterData = [];
+    let equipmentData = builtinEquipmentList();
     let party = [null, null, null, null, null];
     let baseStats = createEmptyBaseStats();
     let savedSlots = createDefaultSavedSlots();
@@ -1516,6 +1841,7 @@
     const userChip = document.getElementById("userChip");
     const statusMsg = document.getElementById("statusMsg");
     const addCharaBtn = document.getElementById("addCharaBtn");
+    const addEquipBtn = document.getElementById("addEquipBtn");
     const authActionBtn = document.getElementById("authActionBtn");
     const reloadDataBtn = document.getElementById("reloadDataBtn");
     const tabLogin = document.getElementById("tabLogin");
@@ -1857,6 +2183,26 @@
       return true;
     }
 
+    async function loadEquipmentFromFirestore() {
+      try {
+        const snap = await getDocs(collection(db, "equipment"));
+        const list = [];
+        snap.forEach((docSnap) => {
+          const e = normalizeEquipment(docSnap.data(), docSnap.id);
+          if (e.name) {
+            if (e.imageUrl && !isHttpsImageUrl(e.imageUrl)) e.imageUrl = "";
+            list.push(e);
+          }
+        });
+        equipmentData = mergeEquipmentLists(builtinEquipmentList(), list);
+      } catch (err) {
+        // equipmentコレクションのルール未整備等で読めない場合は内蔵初期リストのみで動作する
+        console.warn("装備データのFirestore読込をスキップ（内蔵リストを使用）:", err);
+        equipmentData = builtinEquipmentList();
+      }
+      if (currentView === "equip") renderEquipInputRows();
+    }
+
     async function loadCharactersFromFirestore() {
       if (!currentUser || !isApproved) {
         showPendingView();
@@ -1879,6 +2225,7 @@
             name: d.name || "",
             tribe: d.tribe || "",
             element: d.element || "",
+            weaponType: WEAPON_TYPES.includes(d.weaponType) ? d.weaponType : "",
             range: passives.map((pp) => pp.range).filter(Boolean).join(" / ") || d.range || "",
             passives,
             imageUrl: typeof imgSrc === "string" ? imgSrc.trim() : "",
@@ -1910,6 +2257,7 @@
           restoreCurrentPartyState();
         }
 
+        await loadEquipmentFromFirestore();
         migrateSavedSlotsToIds();
         for (let i = 0; i < 5; i++) {
           updateSlotCardUI(i);
@@ -1928,6 +2276,7 @@
     function resetSessionState() {
       isApproved = false;
       masterData = [];
+      equipmentData = builtinEquipmentList();
       party = [null, null, null, null, null];
       baseStats = createEmptyBaseStats();
       passiveToggles = createDefaultPassiveToggles();
@@ -1950,6 +2299,7 @@
       pendingSection.style.display = "none";
       calcSection.style.display = "block";
       addCharaBtn.style.display = isMasterUser(currentUser) ? "inline-block" : "none";
+      addEquipBtn.style.display = isMasterUser(currentUser) ? "inline-block" : "none";
       reloadDataBtn.style.display = "inline-block";
       authActionBtn.style.display = "inline-block";
       authActionBtn.textContent = "ログアウト";
@@ -1960,6 +2310,7 @@
       pendingSection.style.display = "block";
       calcSection.style.display = "none";
       addCharaBtn.style.display = "none";
+      addEquipBtn.style.display = "none";
       reloadDataBtn.style.display = "none";
       authActionBtn.style.display = "inline-block";
       authActionBtn.textContent = "ログアウト";
@@ -1970,6 +2321,7 @@
       pendingSection.style.display = "none";
       calcSection.style.display = "none";
       addCharaBtn.style.display = "none";
+      addEquipBtn.style.display = "none";
       reloadDataBtn.style.display = "none";
       authActionBtn.style.display = "none";
       userChip.textContent = "未ログイン";
@@ -2134,8 +2486,18 @@
       updateAllSelects();
     };
 
+    window.togglePartySetup = function() {
+      const expanded = calcSection.classList.toggle("setup-expanded");
+      document.getElementById("toggleSetupBtn").textContent = expanded ? "編成・フィルタを隠す" : "編成・フィルタを表示";
+    };
+
     window.setViewMode = function(mode) {
       currentView = mode;
+      calcSection.classList.toggle("compact-top", mode !== "percent");
+      if (mode === "percent") {
+        calcSection.classList.remove("setup-expanded");
+        document.getElementById("toggleSetupBtn").textContent = "編成・フィルタを表示";
+      }
       document.getElementById("tabPercent").className = `view-tab ${mode === "percent" ? "active" : ""}`;
       document.getElementById("tabCompare").className = `view-tab ${mode === "compare" ? "active" : ""}`;
       document.getElementById("tabStatCalc").className = `view-tab ${mode === "statCalc" ? "active" : ""}`;
@@ -2734,6 +3096,21 @@
     }
 
 
+    function equipmentOptions(list, selectedId, emptyLabel) {
+      const opts = [`<option value="" ${!selectedId ? "selected" : ""}>${emptyLabel}</option>`];
+      list.forEach((e) => {
+        const label = e.kind === "weapon" ? `${e.name}（${e.weaponType || "タイプ不明"}）` : e.name;
+        opts.push(`<option value="${escapeAttr(e.id)}" ${e.id === selectedId ? "selected" : ""}>${escapeAttr(label)}</option>`);
+      });
+      return opts.join("");
+    }
+
+    function equipmentSummary(e) {
+      if (!e) return "未装備";
+      const skill = e.skillName ? ` / スキル: ${e.skillName}${e.skillElement ? `（${e.skillElement} ${e.skillPowerPct}%）` : ""}` : " / スキル未登録";
+      return `攻${e.atk.toLocaleString()} 防${e.def.toLocaleString()} 早${e.spd.toLocaleString()} HP${e.hp.toLocaleString()} SP${e.sp.toLocaleString()} C${e.crt}${skill}`;
+    }
+
     function renderEquipInputRows() {
       const container = document.getElementById("equipInputRows");
       if (!container) return;
@@ -2745,32 +3122,51 @@
         const chara = masterData[party[i]];
         const b = baseStats[i];
         const d = damageSettings[i];
+        const weapons = filterWeaponsForChara(equipmentData, chara.weaponType);
+        const talismans = equipmentData.filter((e) => e.kind === "talisman");
+        const weapon = findEquipment(equipmentData, d.weaponId);
+        if (weapon && !weapons.some((e) => e.id === weapon.id)) weapons.unshift(weapon);
+        const talisman = findEquipment(equipmentData, d.talismanId);
+        const skill = resolveSkill(d, weapon, talisman, chara.element);
         const numField = (label, value, handler) => `
           <div class="equip-field">
             <label>${label}</label>
             <input type="number" step="any" value="${value || ""}" placeholder="0" oninput="${handler}">
           </div>`;
-        const elemOptions = [`<option value="" ${d.skillElement === "" ? "selected" : ""}>未設定（キャラ属性）</option>`]
-          .concat(DAMAGE_SKILL_ELEMENTS.map((el) => `<option value="${el}" ${d.skillElement === el ? "selected" : ""}>${el}</option>`))
-          .join("");
         const card = document.createElement("div");
         card.className = "equip-card";
         card.innerHTML = `
-          <div class="equip-card-title">枠${i + 1}: ${escapeAttr(chara.name)}（${escapeAttr(chara.element || "属性不明")}）</div>
+          <div class="equip-card-title">枠${i + 1}: ${escapeAttr(chara.name)}（${escapeAttr(chara.element || "属性不明")}${chara.weaponType ? ` / 武器: ${escapeAttr(chara.weaponType)}` : " / 武器タイプ未設定"}）</div>
+          <div class="equip-select-grid">
+            <div class="equip-field">
+              <label>武器${chara.weaponType ? `（${escapeAttr(chara.weaponType)}のみ）` : "（全タイプ）"}</label>
+              <select onchange="updateEquipmentSelection(${i}, 'weaponId', this.value)">${equipmentOptions(weapons, d.weaponId, "未装備")}</select>
+              <div class="equip-summary">${escapeAttr(equipmentSummary(weapon))}</div>
+            </div>
+            <div class="equip-field">
+              <label>タリスマン</label>
+              <select onchange="updateEquipmentSelection(${i}, 'talismanId', this.value)">${equipmentOptions(talismans, d.talismanId, "未装備")}</select>
+              <div class="equip-summary">${escapeAttr(equipmentSummary(talisman))}</div>
+            </div>
+            <div class="equip-field">
+              <label>ダメージ計算に使うスキル</label>
+              <select onchange="updateEquipmentSelection(${i}, 'skillSource', this.value)">
+                <option value="weapon" ${d.skillSource !== "talisman" ? "selected" : ""}>武器スキル${weapon && weapon.skillName ? `: ${escapeAttr(weapon.skillName)}` : ""}</option>
+                <option value="talisman" ${d.skillSource === "talisman" ? "selected" : ""}>タリスマンスキル${talisman && talisman.skillName ? `: ${escapeAttr(talisman.skillName)}` : ""}</option>
+              </select>
+              <div class="equip-summary">使用スキル: ${escapeAttr(skill.name || "（未登録）")} ${escapeAttr(skill.element || "属性不明")} ${skill.powerPct}%</div>
+            </div>
+          </div>
           <div class="equip-grid">
             ${numField("基礎攻撃", b.atk, `updateBaseStat(${i}, 'atk', this.value)`)}
             ${numField("基礎防御", b.def, `updateBaseStat(${i}, 'def', this.value)`)}
             ${numField("基礎Crt", b.crt, `updateBaseStat(${i}, 'crt', this.value)`)}
-            ${numField("装備攻撃（固定値）", d.equipAtkFlat, `updateDamageSetting(${i}, 'equipAtkFlat', this.value)`)}
-            ${numField("装備攻撃（%）", d.equipAtkPct, `updateDamageSetting(${i}, 'equipAtkPct', this.value)`)}
-            ${numField("装備Crt", d.equipCrt, `updateDamageSetting(${i}, 'equipCrt', this.value)`)}
-            ${numField("装備防御（固定値）", d.equipDefFlat, `updateDamageSetting(${i}, 'equipDefFlat', this.value)`)}
-            ${numField("装備防御（%）", d.equipDefPct, `updateDamageSetting(${i}, 'equipDefPct', this.value)`)}
-            ${numField("スキル威力（%）", d.skillPowerPct, `updateDamageSetting(${i}, 'skillPowerPct', this.value)`)}
-            <div class="equip-field">
-              <label>スキル属性</label>
-              <select onchange="updateDamageSetting(${i}, 'skillElement', this.value)">${elemOptions}</select>
-            </div>
+            ${numField("覚醒 攻撃", d.awakeAtk, `updateDamageSetting(${i}, 'awakeAtk', this.value)`)}
+            ${numField("覚醒 防御", d.awakeDef, `updateDamageSetting(${i}, 'awakeDef', this.value)`)}
+            ${numField("覚醒 Crt", d.awakeCrt, `updateDamageSetting(${i}, 'awakeCrt', this.value)`)}
+            ${numField("ルーン 攻撃", d.runeAtk, `updateDamageSetting(${i}, 'runeAtk', this.value)`)}
+            ${numField("ルーン 防御", d.runeDef, `updateDamageSetting(${i}, 'runeDef', this.value)`)}
+            ${numField("ルーン Crt", d.runeCrt, `updateDamageSetting(${i}, 'runeCrt', this.value)`)}
           </div>
         `;
         container.appendChild(card);
@@ -2780,11 +3176,19 @@
 
     window.updateDamageSetting = function(slotIdx, key, val) {
       if (!damageSettings[slotIdx]) damageSettings[slotIdx] = createDefaultDamageSetting();
-      if (key === "skillElement") {
-        damageSettings[slotIdx].skillElement = DAMAGE_SKILL_ELEMENTS.includes(val) ? val : "";
+      damageSettings[slotIdx][key] = parseNum(val);
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    window.updateEquipmentSelection = function(slotIdx, key, val) {
+      if (!damageSettings[slotIdx]) damageSettings[slotIdx] = createDefaultDamageSetting();
+      if (key === "skillSource") {
+        damageSettings[slotIdx].skillSource = val === "talisman" ? "talisman" : "weapon";
       } else {
-        damageSettings[slotIdx][key] = parseNum(val);
+        damageSettings[slotIdx][key] = String(val || "");
       }
+      renderEquipInputRows();
       recalculatePassives();
       saveCurrentPartyState();
     };
@@ -2804,6 +3208,22 @@
       saveCurrentPartyState();
     };
 
+    function finalStatsForSlot(base, setting, passiveStats) {
+      const d = setting || createDefaultDamageSetting();
+      const weapon = findEquipment(equipmentData, d.weaponId);
+      const talisman = findEquipment(equipmentData, d.talismanId);
+      const w = weapon || { atk: 0, def: 0, crt: 0 };
+      const t = talisman || { atk: 0, def: 0, crt: 0 };
+      const atkSum = damageNum(base && base.atk) + w.atk + t.atk + damageNum(d.awakeAtk) + damageNum(d.runeAtk);
+      const defSum = damageNum(base && base.def) + w.def + t.def + damageNum(d.awakeDef) + damageNum(d.runeDef);
+      return {
+        weapon, talisman,
+        finalAtk: atkSum === 0 ? null : calcFinalStatWithEquipment(base && base.atk, w.atk, t.atk, d.awakeAtk, d.runeAtk, passiveStats.atk, d.equipAtkPct),
+        finalDef: defSum === 0 ? null : calcFinalStatWithEquipment(base && base.def, w.def, t.def, d.awakeDef, d.runeDef, passiveStats.def, d.equipDefPct),
+        finalCrt: calcFinalStatWithEquipment(base && base.crt, w.crt, t.crt, d.awakeCrt, d.runeCrt, passiveStats.crt, 0)
+      };
+    }
+
     function renderEquipTable(results) {
       let html = `
         <div class="table-wrap">
@@ -2822,17 +3242,19 @@
       results.forEach((res) => {
         const b = baseStats[res.slot];
         const d = damageSettings[res.slot];
-        const finalAtk = (!b.atk && !d.equipAtkFlat) ? "—" : calcFinalStat(b.atk, d.equipAtkFlat, res.stats.atk, d.equipAtkPct).toLocaleString();
-        const finalDef = (!b.def && !d.equipDefFlat) ? "—" : calcFinalStat(b.def, d.equipDefFlat, res.stats.def, d.equipDefPct).toLocaleString();
-        const finalCrt = calcFinalCrt(b.crt, res.stats.crt, d.equipCrt).toLocaleString();
-        const skillElem = d.skillElement || res.chara.element || "属性不明";
+        const fs = finalStatsForSlot(b, d, res.stats);
+        const finalAtk = fs.finalAtk === null ? "—" : fs.finalAtk.toLocaleString();
+        const finalDef = fs.finalDef === null ? "—" : fs.finalDef.toLocaleString();
+        const finalCrt = fs.finalCrt.toLocaleString();
+        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element);
+        const skillElem = skill.element || "属性不明";
         html += `
           <tr>
             ${renderCharaNameCell(res.slot, res.chara)}
             <td class="val-cell">${finalAtk}</td>
             <td class="val-cell">${finalDef}</td>
             <td class="val-cell">${finalCrt}</td>
-            <td class="val-cell">${damageNum(d.skillPowerPct)}%<span class="damage-cell-sub">${escapeHtml(skillElem)}</span></td>
+            <td class="val-cell">${skill.powerPct}%<span class="damage-cell-sub">${escapeHtml(skill.name ? `${skill.name} / ` : "")}${escapeHtml(skillElem)}</span></td>
           </tr>
         `;
       });
@@ -2869,10 +3291,7 @@
         });
         const sb = savedBaseStats[mem.slot] || {};
         const sd = savedDamageSettings[mem.slot];
-        const baseDef = parseNum(sb.def);
-        const finalDef = (!baseDef && !sd.equipDefFlat)
-          ? null
-          : calcFinalStat(baseDef, sd.equipDefFlat, defPct, sd.equipDefPct);
+        const finalDef = finalStatsForSlot({ def: parseNum(sb.def) }, sd, { atk: 0, def: defPct, crt: 0 }).finalDef;
         return { ...mem, finalDef };
       });
 
@@ -2890,14 +3309,14 @@
       currentResults.forEach((res) => {
         const b = baseStats[res.slot];
         const d = damageSettings[res.slot];
-        const finalAtk = (!b.atk && !d.equipAtkFlat)
-          ? null
-          : calcFinalStat(b.atk, d.equipAtkFlat, res.stats.atk, d.equipAtkPct);
-        const skillElem = d.skillElement || res.chara.element || "";
+        const fs = finalStatsForSlot(b, d, res.stats);
+        const finalAtk = fs.finalAtk;
+        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element);
+        const skillElem = skill.element || "";
         html += `<tr>
           <td class="chara-name-cell" title="${escapeAttr(res.chara.name)}" onclick="openDetailModal(${res.slot})">
             <span class="chara-name-text">${escapeAttr(res.chara.name)}</span>
-            <span class="damage-cell-sub">最終攻撃 ${finalAtk === null ? "—" : finalAtk.toLocaleString()} / ${escapeHtml(skillElem || "属性不明")} ${damageNum(d.skillPowerPct)}%</span>
+            <span class="damage-cell-sub">最終攻撃 ${finalAtk === null ? "—" : finalAtk.toLocaleString()} / ${escapeHtml(skill.name ? `${skill.name} ` : "")}${escapeHtml(skillElem || "属性不明")} ${skill.powerPct}%</span>
           </td>`;
         defenders.forEach((df) => {
           if (finalAtk === null || df.finalDef === null) {
@@ -2907,7 +3326,7 @@
           const elemMult = getElementMultiplier(skillElem, df.chara.element);
           const dmg = calcDamage({
             finalAtk,
-            skillPowerPct: d.skillPowerPct,
+            skillPowerPct: skill.powerPct,
             finalDef: df.finalDef,
             defenseFactor: damageParams.defenseFactor,
             elementMultiplier: elemMult,
@@ -2954,6 +3373,7 @@
 
       const tribe = document.getElementById("newCharaTribe").value;
       const element = document.getElementById("newCharaElement").value;
+      const weaponType = document.getElementById("newCharaWeaponType").value;
       const range = document.getElementById("newCharaRange").value.trim() || "全般";
       const range2 = document.getElementById("newCharaRange2").value;
       const imageUrl = document.getElementById("newCharaImageUrl").value.trim();
@@ -3007,6 +3427,9 @@
       if (imageUrl) {
         payload.imageUrl = imageUrl;
       }
+      if (weaponType) {
+        payload.weaponType = weaponType;
+      }
 
       const btn = document.getElementById("saveNewCharaBtn");
       btn.disabled = true;
@@ -3019,6 +3442,70 @@
       } catch (err) {
         console.error(err);
         setStatus(err.message || "追加に失敗しました", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.openAddEquipModal = function() {
+      if (!isMasterUser(currentUser)) return alert("マスターアカウントのみ利用できます");
+      document.getElementById("addEquipForm").reset();
+      ["newEquipAtk", "newEquipDef", "newEquipHp", "newEquipSp", "newEquipSpd", "newEquipCrt"].forEach((id) => {
+        document.getElementById(id).value = "0";
+      });
+      document.getElementById("newEquipSkillPower").value = "100";
+      onEquipKindChange();
+      document.getElementById("addEquipModal").style.display = "flex";
+    };
+
+    window.onEquipKindChange = function() {
+      const kind = document.getElementById("newEquipKind").value;
+      document.getElementById("newEquipWeaponType").disabled = kind === "talisman";
+    };
+
+    document.getElementById("addEquipForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isMasterUser(currentUser)) {
+        setStatus("マスターアカウントのみ追加できます", "error");
+        return;
+      }
+      const name = document.getElementById("newEquipName").value.trim();
+      if (!name) return;
+      const kind = document.getElementById("newEquipKind").value === "talisman" ? "talisman" : "weapon";
+      const imageUrl = document.getElementById("newEquipImageUrl").value.trim();
+      if (imageUrl && !isHttpsImageUrl(imageUrl)) {
+        setStatus("画像URLは https:// で始まるURLを入力してください", "error");
+        return;
+      }
+      const payload = {
+        name,
+        kind,
+        weaponType: kind === "talisman" ? "タリスマン" : document.getElementById("newEquipWeaponType").value,
+        atk: parseNum(document.getElementById("newEquipAtk").value),
+        def: parseNum(document.getElementById("newEquipDef").value),
+        hp: parseNum(document.getElementById("newEquipHp").value),
+        sp: parseNum(document.getElementById("newEquipSp").value),
+        spd: parseNum(document.getElementById("newEquipSpd").value),
+        crt: parseNum(document.getElementById("newEquipCrt").value),
+        skillName: document.getElementById("newEquipSkillName").value.trim(),
+        skillElement: document.getElementById("newEquipSkillElement").value,
+        skillPowerPct: parseNum(document.getElementById("newEquipSkillPower").value) || 100,
+        createdAt: serverTimestamp(),
+        createdBy: currentUser.email || ""
+      };
+      if (imageUrl) payload.imageUrl = imageUrl;
+      const btn = document.getElementById("saveNewEquipBtn");
+      btn.disabled = true;
+      setStatus("装備を追加中...");
+      try {
+        await addDoc(collection(db, "equipment"), payload);
+        closeModal("addEquipModal");
+        await loadEquipmentFromFirestore();
+        recalculatePassives();
+        setStatus(`装備「${name}」を追加しました`, "success");
+      } catch (err) {
+        console.error(err);
+        setStatus(`装備の追加に失敗しました（Firestoreルールで equipment コレクションの書き込み許可が必要です）: ${err.message || err}`, "error");
       } finally {
         btn.disabled = false;
       }
@@ -3173,7 +3660,7 @@
         mImg.classList.remove("visible");
       }
       document.getElementById("mName").textContent = chara.name;
-      document.getElementById("mSub").textContent = `[${chara.tribe || "種族不明"}] / [${chara.element || "属性不明"}]`;
+      document.getElementById("mSub").textContent = `[${chara.tribe || "種族不明"}] / [${chara.element || "属性不明"}]${chara.weaponType ? ` / 武器: ${chara.weaponType}` : ""}`;
       const passives = getPassives(chara);
       const box = document.getElementById("mPassives");
       box.innerHTML = "";
