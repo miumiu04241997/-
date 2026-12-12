@@ -535,7 +535,7 @@
 
     .view-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 5px;
       margin-bottom: 8px;
       background: var(--surface-soft);
@@ -545,7 +545,7 @@
     }
 
     .view-tab {
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       padding: 6px 3px;
       text-align: center;
       background: transparent;
@@ -646,6 +646,68 @@
       border-radius: 6px;
       background: var(--surface-elevated);
       color: var(--text-main);
+    }
+
+    .equip-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px;
+      margin-bottom: 7px;
+      background: rgba(15, 23, 42, 0.35);
+    }
+    .equip-card:last-child { margin-bottom: 0; }
+    .equip-card-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .equip-field label {
+      display: block;
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .equip-field input,
+    .equip-field select {
+      width: 100%;
+      font-size: 0.66rem;
+      padding: 4px 2px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      color: var(--text-main);
+    }
+    .formula-note {
+      font-size: 0.58rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-top: 7px;
+      text-align: left;
+    }
+    .damage-param-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .damage-cell-sub {
+      display: block;
+      font-size: 0.5rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      line-height: 1.2;
     }
 
     .table-wrap {
@@ -1043,6 +1105,8 @@
         <div id="tabPercent" class="view-tab active" onclick="setViewMode('percent')">補正率 (%)</div>
         <div id="tabCompare" class="view-tab" onclick="setViewMode('compare')">保存PT比較</div>
         <div id="tabStatCalc" class="view-tab" onclick="setViewMode('statCalc')">実数値計算</div>
+        <div id="tabEquip" class="view-tab" onclick="setViewMode('equip')">ステ/装備</div>
+        <div id="tabDamage" class="view-tab" onclick="setViewMode('damage')">ダメ比較</div>
       </div>
 
       <div id="compareHeaderArea" class="compare-header">
@@ -1051,12 +1115,43 @@
           <select id="compareSlotSelect" onchange="recalculatePassives()"></select>
         </div>
         <div id="compareMembersPreview" class="compare-sub-info">比較先キャラ: -</div>
-        <div class="compare-legend">※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先）</div>
+        <div class="compare-legend" id="compareLegend">※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先）</div>
       </div>
 
       <div id="baseStatInputsArea" class="base-inputs-container">
         <div style="font-size:0.64rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">基礎ステータス（攻 / HP / 防 / 早 / SP / Crt）</div>
         <div id="statInputRows"></div>
+      </div>
+
+      <div id="equipInputsArea" class="base-inputs-container">
+        <div style="font-size:0.64rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">ステータス / 装備 / スキル（枠ごと）</div>
+        <div id="equipInputRows"></div>
+        <div class="formula-note">
+          最終攻撃 = floor((基礎攻撃 + 装備攻撃固定値) × (1 + (パッシブ攻撃% + 装備攻撃%) / 100))<br>
+          最終防御 = floor((基礎防御 + 装備防御固定値) × (1 + (パッシブ防御% + 装備防御%) / 100))<br>
+          最終Crt = floor(基礎Crt × (1 + パッシブCrt% / 100)) + 装備Crt<br>
+          基礎攻撃・基礎防御・基礎Crtは「実数値計算」タブの基礎ステータスと共用です。スキル属性が未設定の場合はキャラ属性を使います。
+        </div>
+      </div>
+
+      <div id="damageParamsArea" class="base-inputs-container">
+        <div style="font-size:0.64rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">ダメージ計算パラメータ</div>
+        <div class="damage-param-grid">
+          <div class="equip-field">
+            <label for="critMultiplierInput">クリティカル倍率</label>
+            <input type="number" id="critMultiplierInput" step="0.05" min="0" value="1.3" oninput="updateDamageParam('critMultiplier', this.value)">
+          </div>
+          <div class="equip-field">
+            <label for="defenseFactorInput">防御減算係数</label>
+            <input type="number" id="defenseFactorInput" step="0.05" min="0" value="0.2" oninput="updateDamageParam('defenseFactor', this.value)">
+          </div>
+        </div>
+        <div class="formula-note">
+          非クリ与ダメ = max(0, floor((最終攻撃 × スキル威力 / 100 − 防御側最終防御 × 防御減算係数) × 属性倍率))<br>
+          クリ与ダメ = floor(非クリ与ダメ × クリティカル倍率)<br>
+          属性倍率: 有利 2.0 / 不利・同属性 0.25 / その他 1.0（無属性が絡む場合は 1.0）<br>
+          ※ 属性相性: 火→風→雷→水→火の循環、光と闇は相互に有利。
+        </div>
       </div>
 
       <div id="tableContainer">
@@ -1247,6 +1342,114 @@
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
     const ALL_ELEMS = ["火", "水", "雷", "風", "光", "闇", "無"];
+    // === DAMAGE_PURE_FUNCTIONS_START ===
+    // ダメージ計算の純粋関数群（Node単体テスト用にマーカーで抽出可能）。
+    // 属性相性（2026-12-12ユーザー確認済み）: 火→風→雷→水→火の循環、光と闇は相互に有利。
+    // 確認後に直す場合は ELEMENT_ADVANTAGE の1か所だけ変更すればよい。
+    const ELEMENT_ADVANTAGE = {
+      "火": ["風"],
+      "風": ["雷"],
+      "雷": ["水"],
+      "水": ["火"],
+      "光": ["闇"],
+      "闇": ["光"]
+    };
+    const DAMAGE_SKILL_ELEMENTS = ["火属性", "水属性", "雷属性", "風属性", "光属性", "闇属性", "無属性"];
+
+    function damageNum(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizeElementName(elem) {
+      return String(elem || "").replace("属性", "").trim();
+    }
+
+    function getElementMultiplier(attackElement, defenseElement) {
+      const atk = normalizeElementName(attackElement);
+      const def = normalizeElementName(defenseElement);
+      if (!atk || !def || atk === "無" || def === "無") return 1.0;
+      if (Array.isArray(ELEMENT_ADVANTAGE[atk]) && ELEMENT_ADVANTAGE[atk].includes(def)) return 2.0;
+      if (atk === def) return 0.25;
+      if (Array.isArray(ELEMENT_ADVANTAGE[def]) && ELEMENT_ADVANTAGE[def].includes(atk)) return 0.25;
+      return 1.0;
+    }
+
+    function createDefaultDamageSetting() {
+      return {
+        equipAtkFlat: 0,
+        equipAtkPct: 0,
+        equipDefFlat: 0,
+        equipDefPct: 0,
+        equipCrt: 0,
+        skillPowerPct: 100,
+        skillElement: ""
+      };
+    }
+
+    function createDefaultDamageSettings() {
+      return [0, 1, 2, 3, 4].map(() => createDefaultDamageSetting());
+    }
+
+    function normalizeDamageSetting(raw) {
+      const out = createDefaultDamageSetting();
+      if (!raw || typeof raw !== "object") return out;
+      out.equipAtkFlat = damageNum(raw.equipAtkFlat);
+      out.equipAtkPct = damageNum(raw.equipAtkPct);
+      out.equipDefFlat = damageNum(raw.equipDefFlat);
+      out.equipDefPct = damageNum(raw.equipDefPct);
+      out.equipCrt = damageNum(raw.equipCrt);
+      out.skillPowerPct = raw.skillPowerPct === undefined || raw.skillPowerPct === null || raw.skillPowerPct === ""
+        ? 100
+        : damageNum(raw.skillPowerPct);
+      const elemRaw = String(raw.skillElement || "").trim();
+      if (DAMAGE_SKILL_ELEMENTS.includes(elemRaw)) out.skillElement = elemRaw;
+      else if (elemRaw && DAMAGE_SKILL_ELEMENTS.includes(elemRaw + "属性")) out.skillElement = elemRaw + "属性";
+      else out.skillElement = "";
+      return out;
+    }
+
+    function normalizeDamageSettings(raw) {
+      const out = createDefaultDamageSettings();
+      if (!Array.isArray(raw)) return out;
+      for (let i = 0; i < 5; i++) out[i] = normalizeDamageSetting(raw[i]);
+      return out;
+    }
+
+    function createDefaultDamageParams() {
+      return { critMultiplier: 1.3, defenseFactor: 0.2 };
+    }
+
+    function normalizeDamageParams(raw) {
+      const out = createDefaultDamageParams();
+      if (!raw || typeof raw !== "object") return out;
+      if (raw.critMultiplier !== undefined && raw.critMultiplier !== null && raw.critMultiplier !== "" && Number.isFinite(Number(raw.critMultiplier))) {
+        out.critMultiplier = Number(raw.critMultiplier);
+      }
+      if (raw.defenseFactor !== undefined && raw.defenseFactor !== null && raw.defenseFactor !== "" && Number.isFinite(Number(raw.defenseFactor))) {
+        out.defenseFactor = Number(raw.defenseFactor);
+      }
+      return out;
+    }
+
+    function calcFinalStat(baseValue, equipFlat, passivePct, equipPct) {
+      return Math.floor((damageNum(baseValue) + damageNum(equipFlat)) * (1 + (damageNum(passivePct) + damageNum(equipPct)) / 100));
+    }
+
+    function calcFinalCrt(baseCrt, passiveCrtPct, equipCrt) {
+      return Math.floor(damageNum(baseCrt) * (1 + damageNum(passiveCrtPct) / 100)) + damageNum(equipCrt);
+    }
+
+    function calcDamage(input) {
+      const o = input || {};
+      const raw = (damageNum(o.finalAtk) * damageNum(o.skillPowerPct) / 100
+        - damageNum(o.finalDef) * damageNum(o.defenseFactor)) * damageNum(o.elementMultiplier);
+      const nonCrit = Math.max(0, Math.floor(raw));
+      const crit = Math.floor(nonCrit * damageNum(o.critMultiplier));
+      return { nonCrit, crit };
+    }
+    // === DAMAGE_PURE_FUNCTIONS_END ===
+
 
     function createEmptyBaseStats() {
       return [
@@ -1282,11 +1485,11 @@
 
     function createDefaultSavedSlots() {
       return [
-        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
-        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
-        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
-        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() },
-        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles() }
+        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
+        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
+        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
+        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
+        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() }
       ];
     }
 
@@ -1300,6 +1503,8 @@
     let filterTribes = [];
     let filterElems = [];
     let passiveToggles = createDefaultPassiveToggles();
+    let damageSettings = createDefaultDamageSettings();
+    let damageParams = createDefaultDamageParams();
     let currentView = "percent";
     let isSignupMode = false;
     let currentUser = null;
@@ -1602,7 +1807,9 @@
           party: p.map((v) => (typeof v === "number" ? v : null)),
           partyIds: pIds,
           baseStats: item.baseStats || null,
-          passiveToggles: normalizePassiveToggles(item.passiveToggles)
+          passiveToggles: normalizePassiveToggles(item.passiveToggles),
+          damageSettings: normalizeDamageSettings(item.damageSettings),
+          damageParams: normalizeDamageParams(item.damageParams)
         };
       });
     }
@@ -1696,6 +1903,7 @@
             if (id !== null && party[i] === null) {
               baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
               passiveToggles[i] = [true, true];
+              damageSettings[i] = createDefaultDamageSetting();
             }
           });
         } else {
@@ -1723,6 +1931,8 @@
       party = [null, null, null, null, null];
       baseStats = createEmptyBaseStats();
       passiveToggles = createDefaultPassiveToggles();
+      damageSettings = createDefaultDamageSettings();
+      damageParams = createDefaultDamageParams();
       savedSlots = createDefaultSavedSlots();
       for (let i = 0; i < 5; i++) {
         updateSlotCardUI(i);
@@ -1871,7 +2081,9 @@
         localStorage.setItem(getCurrentPartyKey(currentUser.uid), JSON.stringify({
           partyIds: partyToIds(party),
           passiveToggles,
-          baseStats
+          baseStats,
+          damageSettings,
+          damageParams
         }));
       } catch (e) { /* 保存失敗は無視 */ }
     }
@@ -1892,10 +2104,13 @@
             spd: parseNum(b && b.spd), sp: parseNum(b && b.sp), crt: parseNum(b && b.crt)
           }));
         }
+        damageSettings = normalizeDamageSettings(s.damageSettings);
+        damageParams = normalizeDamageParams(s.damageParams);
         party.forEach((cIdx, i) => {
           if (cIdx === null) {
             baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
             passiveToggles[i] = [true, true];
+            damageSettings[i] = createDefaultDamageSetting();
           }
         });
       } catch (e) { /* 読込失敗は無視 */ }
@@ -1924,11 +2139,23 @@
       document.getElementById("tabPercent").className = `view-tab ${mode === "percent" ? "active" : ""}`;
       document.getElementById("tabCompare").className = `view-tab ${mode === "compare" ? "active" : ""}`;
       document.getElementById("tabStatCalc").className = `view-tab ${mode === "statCalc" ? "active" : ""}`;
+      document.getElementById("tabEquip").className = `view-tab ${mode === "equip" ? "active" : ""}`;
+      document.getElementById("tabDamage").className = `view-tab ${mode === "damage" ? "active" : ""}`;
 
-      document.getElementById("compareHeaderArea").style.display = mode === "compare" ? "flex" : "none";
+      document.getElementById("compareHeaderArea").style.display = (mode === "compare" || mode === "damage") ? "flex" : "none";
       document.getElementById("baseStatInputsArea").style.display = mode === "statCalc" ? "block" : "none";
+      document.getElementById("equipInputsArea").style.display = mode === "equip" ? "block" : "none";
+      document.getElementById("damageParamsArea").style.display = mode === "damage" ? "block" : "none";
+      const legendEl = document.getElementById("compareLegend");
+      if (legendEl) {
+        legendEl.textContent = mode === "damage"
+          ? "※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御を計算）"
+          : "※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先）";
+      }
 
       if (mode === "statCalc") renderStatInputRows();
+      if (mode === "equip") renderEquipInputRows();
+      if (mode === "damage") renderDamageParamsInputs();
       recalculatePassives();
     };
 
@@ -2160,11 +2387,13 @@
       if (party[slotIdx] !== newVal) {
         baseStats[slotIdx] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
         passiveToggles[slotIdx] = [true, true];
+        damageSettings[slotIdx] = createDefaultDamageSetting();
       }
       party[slotIdx] = newVal;
       updateSlotCardUI(slotIdx);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
+      if (currentView === "equip") renderEquipInputRows();
       recalculatePassives();
       saveCurrentPartyState();
     };
@@ -2312,6 +2541,8 @@
       if (currentView === "percent") renderPercentTable(results);
       else if (currentView === "compare") renderCompareTable(results);
       else if (currentView === "statCalc") renderStatCalcTable(results);
+      else if (currentView === "equip") renderEquipTable(results);
+      else if (currentView === "damage") renderDamageTable(results);
 
       const warnings = activeMembers.flatMap((m) => collectPassiveWarnings(m.chara, m.slot).map((warn) => ({ name: m.chara.name, warn })));
       if (warnings.length > 0) {
@@ -2502,6 +2733,194 @@
       document.getElementById("tableContainer").innerHTML = html;
     }
 
+
+    function renderEquipInputRows() {
+      const container = document.getElementById("equipInputRows");
+      if (!container) return;
+      container.innerHTML = "";
+      let any = false;
+      for (let i = 0; i < 5; i++) {
+        if (party[i] === null || !masterData[party[i]]) continue;
+        any = true;
+        const chara = masterData[party[i]];
+        const b = baseStats[i];
+        const d = damageSettings[i];
+        const numField = (label, value, handler) => `
+          <div class="equip-field">
+            <label>${label}</label>
+            <input type="number" step="any" value="${value || ""}" placeholder="0" oninput="${handler}">
+          </div>`;
+        const elemOptions = [`<option value="" ${d.skillElement === "" ? "selected" : ""}>未設定（キャラ属性）</option>`]
+          .concat(DAMAGE_SKILL_ELEMENTS.map((el) => `<option value="${el}" ${d.skillElement === el ? "selected" : ""}>${el}</option>`))
+          .join("");
+        const card = document.createElement("div");
+        card.className = "equip-card";
+        card.innerHTML = `
+          <div class="equip-card-title">枠${i + 1}: ${escapeAttr(chara.name)}（${escapeAttr(chara.element || "属性不明")}）</div>
+          <div class="equip-grid">
+            ${numField("基礎攻撃", b.atk, `updateBaseStat(${i}, 'atk', this.value)`)}
+            ${numField("基礎防御", b.def, `updateBaseStat(${i}, 'def', this.value)`)}
+            ${numField("基礎Crt", b.crt, `updateBaseStat(${i}, 'crt', this.value)`)}
+            ${numField("装備攻撃（固定値）", d.equipAtkFlat, `updateDamageSetting(${i}, 'equipAtkFlat', this.value)`)}
+            ${numField("装備攻撃（%）", d.equipAtkPct, `updateDamageSetting(${i}, 'equipAtkPct', this.value)`)}
+            ${numField("装備Crt", d.equipCrt, `updateDamageSetting(${i}, 'equipCrt', this.value)`)}
+            ${numField("装備防御（固定値）", d.equipDefFlat, `updateDamageSetting(${i}, 'equipDefFlat', this.value)`)}
+            ${numField("装備防御（%）", d.equipDefPct, `updateDamageSetting(${i}, 'equipDefPct', this.value)`)}
+            ${numField("スキル威力（%）", d.skillPowerPct, `updateDamageSetting(${i}, 'skillPowerPct', this.value)`)}
+            <div class="equip-field">
+              <label>スキル属性</label>
+              <select onchange="updateDamageSetting(${i}, 'skillElement', this.value)">${elemOptions}</select>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+      if (!any) container.innerHTML = '<div class="empty-msg">スロットからキャラを選択してください</div>';
+    }
+
+    window.updateDamageSetting = function(slotIdx, key, val) {
+      if (!damageSettings[slotIdx]) damageSettings[slotIdx] = createDefaultDamageSetting();
+      if (key === "skillElement") {
+        damageSettings[slotIdx].skillElement = DAMAGE_SKILL_ELEMENTS.includes(val) ? val : "";
+      } else {
+        damageSettings[slotIdx][key] = parseNum(val);
+      }
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    function renderDamageParamsInputs() {
+      const critEl = document.getElementById("critMultiplierInput");
+      const defEl = document.getElementById("defenseFactorInput");
+      if (critEl) critEl.value = damageParams.critMultiplier;
+      if (defEl) defEl.value = damageParams.defenseFactor;
+    }
+
+    window.updateDamageParam = function(key, val) {
+      const n = parseFloat(String(val).replace(/[０-９．－]/g, (c) => "0123456789.-"["０１２３４５６７８９．－".indexOf(c)]));
+      if (!Number.isFinite(n)) return;
+      damageParams[key] = n;
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    function renderEquipTable(results) {
+      let html = `
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>キャラ</th>
+                <th>最終攻撃</th>
+                <th>最終防御</th>
+                <th>最終Crt</th>
+                <th>スキル</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+      results.forEach((res) => {
+        const b = baseStats[res.slot];
+        const d = damageSettings[res.slot];
+        const finalAtk = (!b.atk && !d.equipAtkFlat) ? "—" : calcFinalStat(b.atk, d.equipAtkFlat, res.stats.atk, d.equipAtkPct).toLocaleString();
+        const finalDef = (!b.def && !d.equipDefFlat) ? "—" : calcFinalStat(b.def, d.equipDefFlat, res.stats.def, d.equipDefPct).toLocaleString();
+        const finalCrt = calcFinalCrt(b.crt, res.stats.crt, d.equipCrt).toLocaleString();
+        const skillElem = d.skillElement || res.chara.element || "属性不明";
+        html += `
+          <tr>
+            ${renderCharaNameCell(res.slot, res.chara)}
+            <td class="val-cell">${finalAtk}</td>
+            <td class="val-cell">${finalDef}</td>
+            <td class="val-cell">${finalCrt}</td>
+            <td class="val-cell">${damageNum(d.skillPowerPct)}%<span class="damage-cell-sub">${escapeHtml(skillElem)}</span></td>
+          </tr>
+        `;
+      });
+      html += "</tbody></table></div>";
+      document.getElementById("tableContainer").innerHTML = html;
+    }
+
+    function renderDamageTable(currentResults) {
+      const targetSlotIdx = parseInt(document.getElementById("compareSlotSelect").value || "0", 10);
+      const targetSlot = savedSlots[targetSlotIdx];
+      const previewEl = document.getElementById("compareMembersPreview");
+      const savedParty = getSavedPartyIndices(targetSlot);
+      if (!targetSlot || !savedParty.some((p) => p !== null)) {
+        if (previewEl) previewEl.textContent = "防御側キャラ: なし";
+        document.getElementById("tableContainer").innerHTML =
+          `<div class="empty-msg">「${targetSlot ? escapeHtml(targetSlot.name) : "選択枠"}」には保存データがありません（防御側として使う保存PTを選んでください）</div>`;
+        return;
+      }
+      if (previewEl) {
+        previewEl.textContent = `防御側（${targetSlot.name}）: ${getPartySummaryText(savedParty)}`;
+      }
+
+      const savedActive = [];
+      savedParty.forEach((cIdx, sIdx) => {
+        if (cIdx !== null && masterData[cIdx]) savedActive.push({ slot: sIdx, chara: masterData[cIdx] });
+      });
+      const savedToggles = normalizePassiveToggles(targetSlot.passiveToggles);
+      const savedBaseStats = Array.isArray(targetSlot.baseStats) ? targetSlot.baseStats : [];
+      const savedDamageSettings = normalizeDamageSettings(targetSlot.damageSettings);
+      const defenders = savedActive.map((mem) => {
+        let defPct = 0;
+        savedActive.forEach((other) => {
+          defPct += sumApplicableStats(other.chara, mem.chara, other.slot, savedToggles).def;
+        });
+        const sb = savedBaseStats[mem.slot] || {};
+        const sd = savedDamageSettings[mem.slot];
+        const baseDef = parseNum(sb.def);
+        const finalDef = (!baseDef && !sd.equipDefFlat)
+          ? null
+          : calcFinalStat(baseDef, sd.equipDefFlat, defPct, sd.equipDefPct);
+        return { ...mem, finalDef };
+      });
+
+      let html = `
+        <div class="table-wrap">
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>攻撃側 \\ 防御側</th>
+                ${defenders.map((df) => `<th title="${escapeAttr(df.chara.name)}">${escapeHtml(df.chara.name)}<span class="damage-cell-sub">最終防御 ${df.finalDef === null ? "—" : df.finalDef.toLocaleString()}</span></th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+      `;
+      currentResults.forEach((res) => {
+        const b = baseStats[res.slot];
+        const d = damageSettings[res.slot];
+        const finalAtk = (!b.atk && !d.equipAtkFlat)
+          ? null
+          : calcFinalStat(b.atk, d.equipAtkFlat, res.stats.atk, d.equipAtkPct);
+        const skillElem = d.skillElement || res.chara.element || "";
+        html += `<tr>
+          <td class="chara-name-cell" title="${escapeAttr(res.chara.name)}" onclick="openDetailModal(${res.slot})">
+            <span class="chara-name-text">${escapeAttr(res.chara.name)}</span>
+            <span class="damage-cell-sub">最終攻撃 ${finalAtk === null ? "—" : finalAtk.toLocaleString()} / ${escapeHtml(skillElem || "属性不明")} ${damageNum(d.skillPowerPct)}%</span>
+          </td>`;
+        defenders.forEach((df) => {
+          if (finalAtk === null || df.finalDef === null) {
+            html += `<td class="val-cell">—</td>`;
+            return;
+          }
+          const elemMult = getElementMultiplier(skillElem, df.chara.element);
+          const dmg = calcDamage({
+            finalAtk,
+            skillPowerPct: d.skillPowerPct,
+            finalDef: df.finalDef,
+            defenseFactor: damageParams.defenseFactor,
+            elementMultiplier: elemMult,
+            critMultiplier: damageParams.critMultiplier
+          });
+          html += `<td class="val-cell">クリ ${dmg.crit.toLocaleString()}<span class="damage-cell-sub">通常 ${dmg.nonCrit.toLocaleString()}${elemMult !== 1 ? ` / 属性×${elemMult}` : ""}</span></td>`;
+        });
+        html += `</tr>`;
+      });
+      html += "</tbody></table></div>";
+      document.getElementById("tableContainer").innerHTML = html;
+    }
+
     function getPartySummaryText(pArr) {
       const names = pArr
         .map((cIdx) => (cIdx !== null && masterData[cIdx] ? masterData[cIdx].name : null))
@@ -2642,7 +3061,9 @@
         party: [...party],
         partyIds: partyToIds(party),
         baseStats: JSON.parse(JSON.stringify(baseStats)),
-        passiveToggles: JSON.parse(JSON.stringify(passiveToggles))
+        passiveToggles: JSON.parse(JSON.stringify(passiveToggles)),
+        damageSettings: JSON.parse(JSON.stringify(damageSettings)),
+        damageParams: JSON.parse(JSON.stringify(damageParams))
       };
 
       closeModal("saveModal");
@@ -2692,13 +3113,18 @@
       }
       if (target.baseStats) baseStats = JSON.parse(JSON.stringify(target.baseStats));
       passiveToggles = normalizePassiveToggles(target.passiveToggles);
+      damageSettings = normalizeDamageSettings(target.damageSettings);
+      damageParams = normalizeDamageParams(target.damageParams);
       missingSlots.forEach((i) => {
         baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
         passiveToggles[i] = [true, true];
+        damageSettings[i] = createDefaultDamageSetting();
       });
       for (let i = 0; i < 5; i++) updateSlotCardUI(i);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
+      if (currentView === "equip") renderEquipInputRows();
+      if (currentView === "damage") renderDamageParamsInputs();
       recalculatePassives();
       saveCurrentPartyState();
       closeModal("loadModal");
@@ -2721,9 +3147,13 @@
       party = [null, null, null, null, null];
       baseStats = createEmptyBaseStats();
       passiveToggles = createDefaultPassiveToggles();
+      damageSettings = createDefaultDamageSettings();
+      damageParams = createDefaultDamageParams();
       for (let i = 0; i < 5; i++) updateSlotCardUI(i);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
+      if (currentView === "equip") renderEquipInputRows();
+      if (currentView === "damage") renderDamageParamsInputs();
       recalculatePassives();
       saveCurrentPartyState();
     };
