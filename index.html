@@ -1300,6 +1300,34 @@
           </div>
         </div>
         <div class="field">
+          <label>キャラスキル1（任意・威力空欄=威力なし）</label>
+          <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px;">
+            <input id="newCharaSkill1Name" type="text" placeholder="スキル名" />
+            <select id="newCharaSkill1Element">
+              <option value="">属性なし</option>
+              <option value="火属性">火属性</option><option value="水属性">水属性</option>
+              <option value="雷属性">雷属性</option><option value="風属性">風属性</option>
+              <option value="光属性">光属性</option><option value="闇属性">闇属性</option>
+              <option value="無属性">無属性</option>
+            </select>
+            <input id="newCharaSkill1Power" type="number" step="any" placeholder="威力%" />
+          </div>
+        </div>
+        <div class="field">
+          <label>キャラスキル2（任意・威力空欄=威力なし）</label>
+          <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px;">
+            <input id="newCharaSkill2Name" type="text" placeholder="スキル名" />
+            <select id="newCharaSkill2Element">
+              <option value="">属性なし</option>
+              <option value="火属性">火属性</option><option value="水属性">水属性</option>
+              <option value="雷属性">雷属性</option><option value="風属性">風属性</option>
+              <option value="光属性">光属性</option><option value="闇属性">闇属性</option>
+              <option value="無属性">無属性</option>
+            </select>
+            <input id="newCharaSkill2Power" type="number" step="any" placeholder="威力%" />
+          </div>
+        </div>
+        <div class="field">
           <label for="newCharaImageUrl">画像URL（任意）</label>
           <input id="newCharaImageUrl" type="url" placeholder="https://..." />
         </div>
@@ -1669,9 +1697,106 @@
       if (!weaponType || !WEAPON_TYPES.includes(weaponType)) return weapons;
       return weapons.filter((e) => e.weaponType === weaponType);
     }
-    function resolveSkill(setting, weapon, talisman, charaElement) {
+    // キャラ固有スキル初期データ: もんばす攻略wiki キャラ個別ページ「所持スキル」（スキルレベル最大時）から抽出。
+    // 列: [キャラ名, スキル1名, スキル1属性, スキル1威力(null=威力なし), スキル2名, スキル2属性, スキル2威力]
+    // 複数属性ダメージは威力合算・先頭属性。Firestore側にスキル登録があればそちら優先。
+    const BUILTIN_CHARA_SKILL_ROWS = [
+      ["お日様散々ミネルヴァ", "アウト・オブ・コントロール", "風属性", 84, "偽りの風", "風属性", 70],
+      ["ラブハリケーンマナナン", "ラブハリケーン！", "水属性", 84, "キュアフレッシュ", "", null],
+      ["アテン", "サニービーム", "火属性", 90, "聖なる光", "光属性", 182],
+      ["ナアマ", "ダブルピース", "闇属性", 364, "エクストラキュア", "", null],
+      ["カオス・エレボス", "カオス・ワールド", "水属性", 84, "聖なる光", "光属性", 182],
+      ["ブライダル・メティス", "エターナルラブ", "光属性", 104, "セラフィックキュア", "", null],
+      ["だいろ神", "マイマイアタ～ック", "風属性", 140, "リュミエール", "", null],
+      ["アザトース", "ごろん・オブ・カオス", "闇属性", 312, "踏み潰し", "無属性", 299],
+      ["サレオスの姉御", "ジャウスロック！", "火属性", 364, "ヘビークラッシャー", "無属性", 598],
+      ["イルミネーション如来", "オッケーオッケー", "雷属性", 140, "聖なる光", "光属性", 182],
+      ["真っ逆サマーエストリエ", "良いブラッドの香りですニャン♡", "無属性", 104, "エクストラキュア", "", null],
+      ["爆発寸前ヌアザ", "顔から火が出る！", "火属性", 479, "ラッシュ", "無属性", 260],
+      ["女媧", "こねこね～なの", "闇属性", 285, "呪詛", "闇属性", 195],
+      ["聖夜のアイドル乙姫", "ジンゴ、ベイ⤴", "無属性", 140, "エクストラキュア", "", null],
+      ["笑門来福タナトス", "カレイド・ス・コープス", "光属性", 105, "紅葬の一刈り", "闇属性", 91],
+      ["お月見ティアマト", "ふ～ん、そうなんだ…", "", null, "ヒーリングムーン", "", null],
+      ["テューポーン", "唸れ上腕二頭筋", "風属性", 812, "ダブルラリアット", "無属性", 286],
+      ["サマースルト", "焼き尽くせレーヴァテイン", "火属性", 140, "ファイアスラッシュ", "火属性", 208],
+      ["コノハナサクヤヒメ", "桜花神炎・紅蓮華", "火属性", 351, "聖なる光", "光属性", 182],
+      ["内気な花嫁ソロネ", "知らねぇからな！", "光属性", 980, "リュミエール", "", null],
+      ["幻の花嫁クサビラ神", "それは幻…", "風属性", 84, "セラフィックキュア", "", null],
+      ["本気Dオオゲツヒメ", "苦渋の選択", "", null, "エクストラキュア", "", null],
+      ["雪アリス", "スノーワンダーランド", "水属性", 104, "リュミエール", "", null],
+      ["アラハバキ", "ジェノサイドレーザー", "火属性", 308, "ダークフォース", "闇属性", 260],
+      ["秋振舞ナアマ", "おっきいよ", "無属性", 140, "エクストラキュア", "", null],
+      ["ヌアザ", "くっ！絶対に守る…", "水属性", 479, "ラッシュ", "無属性", 260],
+      ["新春スマッシュワッカ＆カムイ", "翠月響華衝！", "風属性", 130, "セラフィックキュア", "", null],
+      ["釈迦如来", "浄化の光", "光属性", 140, "ゴッドアロー", "光属性", 312],
+      ["キョンキョン", "ムキー！", "無属性", 330, "大暴れ", "無属性", 208],
+      ["エレボス", "覆いつくすボスよ♪", "闇属性", 336, "デビルアロー", "闇属性", 312],
+      ["独り占めヘカトンケイル", "お腹すいたぽよ～", "闇属性", 312, "踏み潰し", "無属性", 299],
+      ["バカンスメイデン", "それじゃあ、刺すね？", "水属性", 270, "リュミエール", "", null],
+      ["霜の巨人ユミル", "大雪崩", "水属性", 420, "踏み潰し", "無属性", 299],
+      ["スルト", "爆ぜろ。", "火属性", 612, "ファイアスラッシュ", "火属性", 208],
+      ["狼男ヘラクレス", "ばったーん！", "無属性", 312, "ラッシュ", "無属性", 260],
+      ["アマテラス", "天神の光", "", null, "炎の舞", "火属性", 312],
+      ["おめがレイ", "ちっちっちぃ！", "火属性", 392, "スラッシュ", "無属性", 208],
+      ["ミネルヴァ", "だいたいあっている。", "風属性", 280, "偽りの風", "風属性", 70],
+      ["クサビラ神", "迷惑かけちゃって…", "風属性", 78, "セラフィックキュア", "", null],
+      ["ヘルマプロディートス♂", "フルパワーラッシュ！！", "水属性", 896, "アルティメットダイナマイト", "無属性", 624],
+      ["ヘカトンケイル", "地上に現れた巨人", "闇属性", 280, "踏み潰し", "無属性", 299],
+      ["イナンナ", "何故そう思うの？", "雷属性", 504, "放電", "雷属性", 234],
+      ["優柔不断コアトル", "ヘルプミー！", "風属性", 112, "エクストラキュア", "", null],
+      ["アムルタルト", "天穹の恵み", "", null, "リュミエール", "", null],
+      ["フェンリル", "魔狼の咆哮", "無属性", 228, "アイスブレス", "水属性", 208],
+      ["花より団子・カリュブディス", "おなかすいたぁぁぁぁぁぁ！", "水属性", 84, "まるかじり", "無属性", 247],
+      ["アリオク", "この爪、見くびるニャよ！", "闇属性", 447, "大暴れ", "無属性", 208],
+      ["ヘスティアー", "フレイムハート", "火属性", 364, "セラフィックキュア", "", null],
+      ["エストリエ", "よーしよしよし", "光属性", 285, "エクストラキュア", "", null],
+      ["風紀委員長イシス", "逃げられませんよ！", "風属性", 80, "セラフィックキュア", "", null],
+      ["アルテミス", "妖艶な月明かり", "闇属性", 270, "聖なる光", "光属性", 182],
+      ["クリぼっちマスティマ", "リア充は裁きますね。", "水属性", 420, "エクストラキュア", "", null]
+    ];
+    function normalizeCharaSkill(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const name = String(raw.name || raw.skillName || "").trim();
+      const elemRaw = String(raw.element || raw.skillElement || "").trim();
+      const element = DAMAGE_SKILL_ELEMENTS.includes(elemRaw) ? elemRaw
+        : (elemRaw && DAMAGE_SKILL_ELEMENTS.includes(elemRaw + "属性") ? elemRaw + "属性" : "");
+      const powerRaw = raw.powerPct !== undefined ? raw.powerPct
+        : (raw.skillPowerPct !== undefined ? raw.skillPowerPct : raw.power);
+      const powerPct = (powerRaw === undefined || powerRaw === null || powerRaw === "" || !Number.isFinite(Number(powerRaw)))
+        ? null : Number(powerRaw);
+      if (!name && powerPct === null) return null;
+      return { name, element, powerPct };
+    }
+    function builtinCharaSkillsFor(name) {
+      const row = BUILTIN_CHARA_SKILL_ROWS.find((r) => r[0] === name);
+      if (!row) return { skill1: null, skill2: null };
+      const mk = (n, e, p) => (n ? { name: n, element: e || "", powerPct: (p === null || p === undefined ? null : damageNum(p)) } : null);
+      return { skill1: mk(row[1], row[2], row[3]), skill2: mk(row[4], row[5], row[6]) };
+    }
+    function resolveCharaSkills(chara) {
+      const c = chara || {};
+      const builtin = builtinCharaSkillsFor(c.name || "");
+      return {
+        skill1: normalizeCharaSkill(c.skill1) || builtin.skill1,
+        skill2: normalizeCharaSkill(c.skill2) || builtin.skill2
+      };
+    }
+    const SKILL_SOURCES = ["weapon", "talisman", "chara1", "chara2"];
+    function normalizeSkillSource(val) {
+      return SKILL_SOURCES.includes(val) ? val : "weapon";
+    }
+    function resolveSkill(setting, weapon, talisman, charaElement, charaSkills) {
       const d = setting || {};
-      const source = d.skillSource === "talisman" ? "talisman" : "weapon";
+      const source = normalizeSkillSource(d.skillSource);
+      if (source === "chara1" || source === "chara2") {
+        const cs = charaSkills || {};
+        const sk = source === "chara1" ? cs.skill1 : cs.skill2;
+        if (sk && (sk.name || sk.powerPct !== null)) {
+          return { source, name: sk.name || "", element: sk.element || charaElement || "", powerPct: (sk.powerPct === undefined ? null : sk.powerPct) };
+        }
+        // キャラスキル未登録時は旧設定を引き継ぎ、無ければキャラ属性・威力100
+        return { source, name: "", element: d.skillElement || charaElement || "", powerPct: d.skillPowerPct === undefined ? 100 : damageNum(d.skillPowerPct) };
+      }
       const equip = source === "talisman" ? talisman : weapon;
       if (equip && (equip.skillName || equip.skillElement)) {
         return { source, name: equip.skillName || "", element: equip.skillElement || charaElement || "", powerPct: equip.skillPowerPct === undefined ? 100 : damageNum(equip.skillPowerPct) };
@@ -1718,7 +1843,7 @@
         : damageNum(raw.skillPowerPct);
       out.weaponId = typeof raw.weaponId === "string" ? raw.weaponId : "";
       out.talismanId = typeof raw.talismanId === "string" ? raw.talismanId : "";
-      out.skillSource = raw.skillSource === "talisman" ? "talisman" : "weapon";
+      out.skillSource = normalizeSkillSource(raw.skillSource);
       out.awakeAtk = damageNum(raw.awakeAtk);
       out.awakeDef = damageNum(raw.awakeDef);
       out.awakeCrt = damageNum(raw.awakeCrt);
@@ -2226,6 +2351,8 @@
             tribe: d.tribe || "",
             element: d.element || "",
             weaponType: WEAPON_TYPES.includes(d.weaponType) ? d.weaponType : "",
+            skill1: normalizeCharaSkill(d.skill1),
+            skill2: normalizeCharaSkill(d.skill2),
             range: passives.map((pp) => pp.range).filter(Boolean).join(" / ") || d.range || "",
             passives,
             imageUrl: typeof imgSrc === "string" ? imgSrc.trim() : "",
@@ -3127,7 +3254,9 @@
         const weapon = findEquipment(equipmentData, d.weaponId);
         if (weapon && !weapons.some((e) => e.id === weapon.id)) weapons.unshift(weapon);
         const talisman = findEquipment(equipmentData, d.talismanId);
-        const skill = resolveSkill(d, weapon, talisman, chara.element);
+        const charaSkills = resolveCharaSkills(chara);
+        const skill = resolveSkill(d, weapon, talisman, chara.element, charaSkills);
+        const skillPowerLabel = skill.powerPct === null ? "威力なし" : `${skill.powerPct}%`;
         const numField = (label, value, handler) => `
           <div class="equip-field">
             <label>${label}</label>
@@ -3151,10 +3280,12 @@
             <div class="equip-field">
               <label>ダメージ計算に使うスキル</label>
               <select onchange="updateEquipmentSelection(${i}, 'skillSource', this.value)">
-                <option value="weapon" ${d.skillSource !== "talisman" ? "selected" : ""}>武器スキル${weapon && weapon.skillName ? `: ${escapeAttr(weapon.skillName)}` : ""}</option>
+                <option value="weapon" ${d.skillSource === "weapon" ? "selected" : ""}>武器スキル${weapon && weapon.skillName ? `: ${escapeAttr(weapon.skillName)}` : ""}</option>
                 <option value="talisman" ${d.skillSource === "talisman" ? "selected" : ""}>タリスマンスキル${talisman && talisman.skillName ? `: ${escapeAttr(talisman.skillName)}` : ""}</option>
+                <option value="chara1" ${d.skillSource === "chara1" ? "selected" : ""}>キャラスキル1${charaSkills.skill1 && charaSkills.skill1.name ? `: ${escapeAttr(charaSkills.skill1.name)}` : "（未登録）"}</option>
+                <option value="chara2" ${d.skillSource === "chara2" ? "selected" : ""}>キャラスキル2${charaSkills.skill2 && charaSkills.skill2.name ? `: ${escapeAttr(charaSkills.skill2.name)}` : "（未登録）"}</option>
               </select>
-              <div class="equip-summary">使用スキル: ${escapeAttr(skill.name || "（未登録）")} ${escapeAttr(skill.element || "属性不明")} ${skill.powerPct}%</div>
+              <div class="equip-summary">使用スキル: ${escapeAttr(skill.name || "（未登録）")} ${escapeAttr(skill.element || "属性不明")} ${skillPowerLabel}</div>
             </div>
           </div>
           <div class="equip-grid">
@@ -3184,7 +3315,7 @@
     window.updateEquipmentSelection = function(slotIdx, key, val) {
       if (!damageSettings[slotIdx]) damageSettings[slotIdx] = createDefaultDamageSetting();
       if (key === "skillSource") {
-        damageSettings[slotIdx].skillSource = val === "talisman" ? "talisman" : "weapon";
+        damageSettings[slotIdx].skillSource = normalizeSkillSource(val);
       } else {
         damageSettings[slotIdx][key] = String(val || "");
       }
@@ -3246,7 +3377,7 @@
         const finalAtk = fs.finalAtk === null ? "—" : fs.finalAtk.toLocaleString();
         const finalDef = fs.finalDef === null ? "—" : fs.finalDef.toLocaleString();
         const finalCrt = fs.finalCrt.toLocaleString();
-        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element);
+        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element, resolveCharaSkills(res.chara));
         const skillElem = skill.element || "属性不明";
         html += `
           <tr>
@@ -3254,7 +3385,7 @@
             <td class="val-cell">${finalAtk}</td>
             <td class="val-cell">${finalDef}</td>
             <td class="val-cell">${finalCrt}</td>
-            <td class="val-cell">${skill.powerPct}%<span class="damage-cell-sub">${escapeHtml(skill.name ? `${skill.name} / ` : "")}${escapeHtml(skillElem)}</span></td>
+            <td class="val-cell">${skill.powerPct === null ? "威力なし" : `${skill.powerPct}%`}<span class="damage-cell-sub">${escapeHtml(skill.name ? `${skill.name} / ` : "")}${escapeHtml(skillElem)}</span></td>
           </tr>
         `;
       });
@@ -3311,15 +3442,15 @@
         const d = damageSettings[res.slot];
         const fs = finalStatsForSlot(b, d, res.stats);
         const finalAtk = fs.finalAtk;
-        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element);
+        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element, resolveCharaSkills(res.chara));
         const skillElem = skill.element || "";
         html += `<tr>
           <td class="chara-name-cell" title="${escapeAttr(res.chara.name)}" onclick="openDetailModal(${res.slot})">
             <span class="chara-name-text">${escapeAttr(res.chara.name)}</span>
-            <span class="damage-cell-sub">最終攻撃 ${finalAtk === null ? "—" : finalAtk.toLocaleString()} / ${escapeHtml(skill.name ? `${skill.name} ` : "")}${escapeHtml(skillElem || "属性不明")} ${skill.powerPct}%</span>
+            <span class="damage-cell-sub">最終攻撃 ${finalAtk === null ? "—" : finalAtk.toLocaleString()} / ${escapeHtml(skill.name ? `${skill.name} ` : "")}${escapeHtml(skillElem || "属性不明")} ${skill.powerPct === null ? "威力なし" : `${skill.powerPct}%`}</span>
           </td>`;
         defenders.forEach((df) => {
-          if (finalAtk === null || df.finalDef === null) {
+          if (finalAtk === null || df.finalDef === null || skill.powerPct === null) {
             html += `<td class="val-cell">—</td>`;
             return;
           }
@@ -3430,6 +3561,16 @@
       if (weaponType) {
         payload.weaponType = weaponType;
       }
+      [1, 2].forEach((n) => {
+        const sName = document.getElementById(`newCharaSkill${n}Name`).value.trim();
+        if (!sName) return;
+        const sPowerRaw = document.getElementById(`newCharaSkill${n}Power`).value;
+        payload[`skill${n}`] = {
+          name: sName,
+          element: document.getElementById(`newCharaSkill${n}Element`).value,
+          powerPct: sPowerRaw === "" ? null : parseNum(sPowerRaw)
+        };
+      });
 
       const btn = document.getElementById("saveNewCharaBtn");
       btn.disabled = true;
@@ -3695,6 +3836,17 @@
         }
         box.appendChild(stats);
         box.appendChild(rangeBox);
+      });
+      const charaSkills = resolveCharaSkills(chara);
+      [charaSkills.skill1, charaSkills.skill2].forEach((sk, idx) => {
+        if (!sk) return;
+        const row = document.createElement("div");
+        row.className = "modal-range";
+        const strong = document.createElement("strong");
+        strong.textContent = `スキル${idx + 1}:`;
+        row.appendChild(strong);
+        row.appendChild(document.createTextNode(` ${sk.name || "（名前未登録）"}${sk.element ? ` / ${sk.element}` : ""} / ${sk.powerPct === null ? "威力なし" : `威力${sk.powerPct}%`}`));
+        box.appendChild(row);
       });
       document.getElementById("detailModal").style.display = "flex";
     };
