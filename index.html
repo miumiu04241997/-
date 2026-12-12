@@ -1153,6 +1153,52 @@
 
       <div id="damageParamsArea" class="base-inputs-container">
         <div style="font-size:0.64rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">ダメージ計算パラメータ</div>
+        <div class="damage-param-grid" style="margin-bottom:8px;">
+          <div class="equip-field">
+            <label>モード</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="damageModeNormalBtn" class="switch-btn active" style="flex:1;" onclick="setDamageMode('normal')">通常</button>
+              <button type="button" id="damageModeRaidBtn" class="switch-btn" style="flex:1;" onclick="setDamageMode('raid')">レイド</button>
+            </div>
+          </div>
+        </div>
+        <div id="raidControlsArea" style="display:none; margin-bottom:8px;">
+          <div class="damage-param-grid">
+            <div class="equip-field">
+              <label for="raidWeekdaySelect">曜日（ボス日替わり）</label>
+              <select id="raidWeekdaySelect" onchange="updateRaidWeekday(this.value)">
+                <option value="1">月曜</option>
+                <option value="2">火曜</option>
+                <option value="3">水曜</option>
+                <option value="4">木曜</option>
+                <option value="5">金曜</option>
+                <option value="6">土曜</option>
+                <option value="0">日曜</option>
+              </select>
+            </div>
+            <div class="equip-field">
+              <label for="raidBossDefInput">ボス防御力（手入力）</label>
+              <input type="number" id="raidBossDefInput" step="1" min="0" value="0" oninput="updateRaidBossDef(this.value)">
+            </div>
+            <div class="equip-field">
+              <label for="raidBossTribeInput">ボス種族</label>
+              <input type="text" id="raidBossTribeInput" value="" onchange="updateRaidBossTribe(this.value)">
+            </div>
+            <div class="equip-field">
+              <label for="raidBossElementSelect">ボス属性</label>
+              <select id="raidBossElementSelect" onchange="updateRaidBossElement(this.value)">
+                <option value="火">火</option>
+                <option value="水">水</option>
+                <option value="雷">雷</option>
+                <option value="風">風</option>
+                <option value="光">光</option>
+                <option value="闇">闇</option>
+                <option value="無">無</option>
+              </select>
+            </div>
+          </div>
+          <div class="formula-note" id="raidBossNote"></div>
+        </div>
         <div class="damage-param-grid">
           <div class="equip-field">
             <label for="critMultiplierInput">クリティカル倍率</label>
@@ -1897,6 +1943,73 @@
       const crit = Math.floor(nonCrit * damageNum(o.critMultiplier));
       return { nonCrit, crit };
     }
+    // レイドボス曜日プリセット（wiki掲示板の2年前情報。古い可能性があるため画面で変更可能）。
+    // weekday: JS Date.getDay() 準拠（0=日曜〜6=土曜）
+    const RAID_BOSS_PRESETS = [
+      { weekday: 0, label: "日曜", tribe: "神族", element: "光", effect: "被弾時: 攻撃力大幅低下" },
+      { weekday: 1, label: "月曜", tribe: "魔神", element: "闇", effect: "毒効果付き" },
+      { weekday: 2, label: "火曜", tribe: "魔神", element: "火", effect: "自身に攻防バフ" },
+      { weekday: 3, label: "水曜", tribe: "神族", element: "水", effect: "沈黙効果付き" },
+      { weekday: 4, label: "木曜", tribe: "魔神", element: "風", effect: "自身に素早さバフ" },
+      { weekday: 5, label: "金曜", tribe: "神族", element: "雷", effect: "スタン効果付き" },
+      { weekday: 6, label: "土曜", tribe: "魔神", element: "無", effect: "素早さ低下" }
+    ];
+
+    function raidPresetForWeekday(weekday) {
+      const w = ((Math.floor(damageNum(weekday)) % 7) + 7) % 7;
+      return RAID_BOSS_PRESETS[w];
+    }
+
+    function createDefaultRaidSettings(todayWeekday) {
+      const preset = raidPresetForWeekday(todayWeekday === undefined ? new Date().getDay() : todayWeekday);
+      return {
+        mode: "normal",
+        weekday: preset.weekday,
+        bossTribe: preset.tribe,
+        bossElement: preset.element,
+        bossDef: 0
+      };
+    }
+
+    function normalizeRaidSettings(raw, todayWeekday) {
+      const out = createDefaultRaidSettings(todayWeekday);
+      if (!raw || typeof raw !== "object") return out;
+      if (raw.mode === "raid" || raw.mode === "normal") out.mode = raw.mode;
+      if (raw.weekday !== undefined && raw.weekday !== null && raw.weekday !== "" && Number.isFinite(Number(raw.weekday))) {
+        out.weekday = raidPresetForWeekday(Number(raw.weekday)).weekday;
+      }
+      if (typeof raw.bossTribe === "string" && raw.bossTribe.trim()) out.bossTribe = raw.bossTribe.trim();
+      if (typeof raw.bossElement === "string" && ALL_ELEMS.includes(normalizeElementName(raw.bossElement))) {
+        out.bossElement = normalizeElementName(raw.bossElement);
+      }
+      if (raw.bossDef !== undefined && raw.bossDef !== null && raw.bossDef !== "" && Number.isFinite(Number(raw.bossDef))) {
+        out.bossDef = Math.max(0, Number(raw.bossDef));
+      }
+      return out;
+    }
+
+    function applyRaidWeekday(settings, weekday) {
+      const preset = raidPresetForWeekday(weekday);
+      return {
+        ...(settings || createDefaultRaidSettings(preset.weekday)),
+        weekday: preset.weekday,
+        bossTribe: preset.tribe,
+        bossElement: preset.element
+      };
+    }
+
+    function calcRaidTotals(rows) {
+      let critTotal = 0;
+      let nonCritTotal = 0;
+      let counted = 0;
+      (Array.isArray(rows) ? rows : []).forEach((r) => {
+        if (!r || r.crit === null || r.crit === undefined || r.nonCrit === null || r.nonCrit === undefined) return;
+        critTotal += damageNum(r.crit);
+        nonCritTotal += damageNum(r.nonCrit);
+        counted += 1;
+      });
+      return { critTotal, nonCritTotal, counted };
+    }
     // === DAMAGE_PURE_FUNCTIONS_END ===
 
 
@@ -1934,11 +2047,11 @@
 
     function createDefaultSavedSlots() {
       return [
-        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
-        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
-        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
-        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() },
-        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams() }
+        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
+        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
+        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
+        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
+        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() }
       ];
     }
 
@@ -1955,6 +2068,7 @@
     let passiveToggles = createDefaultPassiveToggles();
     let damageSettings = createDefaultDamageSettings();
     let damageParams = createDefaultDamageParams();
+    let raidSettings = createDefaultRaidSettings();
     let currentView = "percent";
     let isSignupMode = false;
     let currentUser = null;
@@ -2260,7 +2374,8 @@
           baseStats: item.baseStats || null,
           passiveToggles: normalizePassiveToggles(item.passiveToggles),
           damageSettings: normalizeDamageSettings(item.damageSettings),
-          damageParams: normalizeDamageParams(item.damageParams)
+          damageParams: normalizeDamageParams(item.damageParams),
+          raidSettings: normalizeRaidSettings(item.raidSettings)
         };
       });
     }
@@ -2409,6 +2524,7 @@
       passiveToggles = createDefaultPassiveToggles();
       damageSettings = createDefaultDamageSettings();
       damageParams = createDefaultDamageParams();
+      raidSettings = createDefaultRaidSettings();
       savedSlots = createDefaultSavedSlots();
       for (let i = 0; i < 5; i++) {
         updateSlotCardUI(i);
@@ -2562,7 +2678,8 @@
           passiveToggles,
           baseStats,
           damageSettings,
-          damageParams
+          damageParams,
+          raidSettings
         }));
       } catch (e) { /* 保存失敗は無視 */ }
     }
@@ -2585,6 +2702,7 @@
         }
         damageSettings = normalizeDamageSettings(s.damageSettings);
         damageParams = normalizeDamageParams(s.damageParams);
+        raidSettings = normalizeRaidSettings(s.raidSettings);
         party.forEach((cIdx, i) => {
           if (cIdx === null) {
             baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
@@ -2638,7 +2756,9 @@
       const legendEl = document.getElementById("compareLegend");
       if (legendEl) {
         legendEl.textContent = mode === "damage"
-          ? "※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御を計算）"
+          ? (raidSettings.mode === "raid"
+            ? "※ レイド: 防御側はレイドボス（曜日で種族・属性が変わります）"
+            : "※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御を計算）")
           : "※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先）";
       }
 
@@ -3329,7 +3449,72 @@
       const defEl = document.getElementById("defenseFactorInput");
       if (critEl) critEl.value = damageParams.critMultiplier;
       if (defEl) defEl.value = damageParams.defenseFactor;
+      const isRaid = raidSettings.mode === "raid";
+      const normalBtn = document.getElementById("damageModeNormalBtn");
+      const raidBtn = document.getElementById("damageModeRaidBtn");
+      if (normalBtn) normalBtn.className = `switch-btn ${isRaid ? "" : "active"}`;
+      if (raidBtn) raidBtn.className = `switch-btn ${isRaid ? "active" : ""}`;
+      const raidArea = document.getElementById("raidControlsArea");
+      if (raidArea) raidArea.style.display = isRaid ? "block" : "none";
+      const weekdayEl = document.getElementById("raidWeekdaySelect");
+      if (weekdayEl) weekdayEl.value = String(raidSettings.weekday);
+      const bossDefEl = document.getElementById("raidBossDefInput");
+      if (bossDefEl) bossDefEl.value = raidSettings.bossDef;
+      const bossTribeEl = document.getElementById("raidBossTribeInput");
+      if (bossTribeEl) bossTribeEl.value = raidSettings.bossTribe;
+      const bossElemEl = document.getElementById("raidBossElementSelect");
+      if (bossElemEl) bossElemEl.value = raidSettings.bossElement;
+      const noteEl = document.getElementById("raidBossNote");
+      if (noteEl) {
+        const preset = raidPresetForWeekday(raidSettings.weekday);
+        noteEl.innerHTML =
+          `${escapeHtml(preset.label)}のボス: ${escapeHtml(raidSettings.bossTribe)} / ${escapeHtml(raidSettings.bossElement)}属性（${escapeHtml(preset.effect)}）<br>` +
+          `※ 曜日・種族・属性はwiki掲示板の古い情報のため変更できます。全曜日共通耐性: 毒・沈黙無効。<br>` +
+          `※ 火曜の攻防バフ等は倍率不明のため計算に入れていません。影響はボス防御力の手入力で吸収してください。ボス種族は表示のみで、パッシブ対象判定には使っていません。`;
+      }
+      const legendEl = document.getElementById("compareLegend");
+      if (legendEl && currentView === "damage") {
+        legendEl.textContent = isRaid
+          ? "※ レイド: 防御側はレイドボス（曜日で種族・属性が変わります）"
+          : "※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御を計算）";
+      }
     }
+
+    window.setDamageMode = function(mode) {
+      raidSettings.mode = mode === "raid" ? "raid" : "normal";
+      renderDamageParamsInputs();
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    window.updateRaidWeekday = function(val) {
+      raidSettings = applyRaidWeekday(raidSettings, parseInt(val, 10));
+      renderDamageParamsInputs();
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    window.updateRaidBossDef = function(val) {
+      const n = parseFloat(String(val).replace(/[０-９．－]/g, (c) => "0123456789.-"["０１２３４５６７８９．－".indexOf(c)]));
+      if (!Number.isFinite(n)) return;
+      raidSettings.bossDef = Math.max(0, n);
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    window.updateRaidBossTribe = function(val) {
+      raidSettings.bossTribe = String(val || "").trim();
+      renderDamageParamsInputs();
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
+    window.updateRaidBossElement = function(val) {
+      if (ALL_ELEMS.includes(val)) raidSettings.bossElement = val;
+      renderDamageParamsInputs();
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
 
     window.updateDamageParam = function(key, val) {
       const n = parseFloat(String(val).replace(/[０-９．－]/g, (c) => "0123456789.-"["０１２３４５６７８９．－".indexOf(c)]));
@@ -3393,7 +3578,68 @@
       document.getElementById("tableContainer").innerHTML = html;
     }
 
+    function renderRaidDamageTable(currentResults) {
+      const previewEl = document.getElementById("compareMembersPreview");
+      const preset = raidPresetForWeekday(raidSettings.weekday);
+      if (previewEl) {
+        previewEl.textContent = `防御側（レイドボス・${preset.label}）: ${raidSettings.bossTribe || "種族未設定"} / ${raidSettings.bossElement}属性 / 防御力 ${damageNum(raidSettings.bossDef).toLocaleString()}`;
+      }
+      const rows = currentResults.map((res) => {
+        const b = baseStats[res.slot];
+        const d = damageSettings[res.slot];
+        const fs = finalStatsForSlot(b, d, res.stats);
+        const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element, resolveCharaSkills(res.chara));
+        const skillElem = skill.element || "";
+        let dmg = null;
+        let elemMult = 1;
+        if (fs.finalAtk !== null && skill.powerPct !== null) {
+          elemMult = getElementMultiplier(skillElem, raidSettings.bossElement);
+          dmg = calcDamage({
+            finalAtk: fs.finalAtk,
+            skillPowerPct: skill.powerPct,
+            finalDef: damageNum(raidSettings.bossDef),
+            defenseFactor: damageParams.defenseFactor,
+            elementMultiplier: elemMult,
+            critMultiplier: damageParams.critMultiplier
+          });
+        }
+        return { res, fs, skill, skillElem, elemMult, dmg };
+      });
+      const totals = calcRaidTotals(rows.map((r) => r.dmg ? { crit: r.dmg.crit, nonCrit: r.dmg.nonCrit } : null));
+      let html = `
+        <div class="table-wrap">
+          <div style="padding:12px; text-align:center;">
+            <div style="font-size:0.72rem; font-weight:700; color:var(--text-sub);">レイドボス（${escapeHtml(preset.label)}・${escapeHtml(raidSettings.bossTribe || "種族未設定")} / ${escapeHtml(raidSettings.bossElement)}属性）への5人合計（1巡分・${totals.counted}人分）</div>
+            <div style="font-size:1.5rem; font-weight:800;">クリ合計 ${totals.critTotal.toLocaleString()}</div>
+            <div style="font-size:1rem; font-weight:700;">通常合計 ${totals.nonCritTotal.toLocaleString()}</div>
+          </div>
+          <table class="result-table">
+            <thead>
+              <tr>
+                <th>攻撃側</th>
+                <th>レイドボスへの与ダメ</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+      rows.forEach(({ res, fs, skill, skillElem, elemMult, dmg }) => {
+        html += `<tr>
+          <td class="chara-name-cell" title="${escapeAttr(res.chara.name)}" onclick="openDetailModal(${res.slot})">
+            <span class="chara-name-text">${escapeAttr(res.chara.name)}</span>
+            <span class="damage-cell-sub">最終攻撃 ${fs.finalAtk === null ? "—" : fs.finalAtk.toLocaleString()} / ${escapeHtml(skill.name ? `${skill.name} ` : "")}${escapeHtml(skillElem || "属性不明")} ${skill.powerPct === null ? "威力なし" : `${skill.powerPct}%`}</span>
+          </td>
+          <td class="val-cell">${dmg === null ? "—" : `クリ ${dmg.crit.toLocaleString()}<span class="damage-cell-sub">通常 ${dmg.nonCrit.toLocaleString()}${elemMult !== 1 ? ` / 属性×${elemMult}` : ""}</span>`}</td>
+        </tr>`;
+      });
+      html += "</tbody></table></div>";
+      document.getElementById("tableContainer").innerHTML = html;
+    }
+
     function renderDamageTable(currentResults) {
+      if (raidSettings.mode === "raid") {
+        renderRaidDamageTable(currentResults);
+        return;
+      }
       const targetSlotIdx = parseInt(document.getElementById("compareSlotSelect").value || "0", 10);
       const targetSlot = savedSlots[targetSlotIdx];
       const previewEl = document.getElementById("compareMembersPreview");
@@ -3691,7 +3937,8 @@
         baseStats: JSON.parse(JSON.stringify(baseStats)),
         passiveToggles: JSON.parse(JSON.stringify(passiveToggles)),
         damageSettings: JSON.parse(JSON.stringify(damageSettings)),
-        damageParams: JSON.parse(JSON.stringify(damageParams))
+        damageParams: JSON.parse(JSON.stringify(damageParams)),
+        raidSettings: JSON.parse(JSON.stringify(raidSettings))
       };
 
       closeModal("saveModal");
@@ -3743,6 +3990,7 @@
       passiveToggles = normalizePassiveToggles(target.passiveToggles);
       damageSettings = normalizeDamageSettings(target.damageSettings);
       damageParams = normalizeDamageParams(target.damageParams);
+      raidSettings = normalizeRaidSettings(target.raidSettings);
       missingSlots.forEach((i) => {
         baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
         passiveToggles[i] = [true, true];
@@ -3777,6 +4025,7 @@
       passiveToggles = createDefaultPassiveToggles();
       damageSettings = createDefaultDamageSettings();
       damageParams = createDefaultDamageParams();
+      raidSettings = createDefaultRaidSettings();
       for (let i = 0; i < 5; i++) updateSlotCardUI(i);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
