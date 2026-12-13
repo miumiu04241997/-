@@ -1142,10 +1142,21 @@
 
       <div id="equipInputsArea" class="base-inputs-container">
         <div style="font-size:0.64rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">ステータス / 装備 / スキル（枠ごと）</div>
+        <div class="damage-param-grid" style="margin-bottom:8px;">
+          <div class="equip-field">
+            <label for="guildBuffInput">GP（ギルドポイント）%</label>
+            <input type="number" id="guildBuffInput" step="1" min="1" max="100" value="100" oninput="updateGuildBuff(this.value)">
+          </div>
+          <div class="equip-field">
+            <label>HP倍率</label>
+            <div id="guildBuffMultiplierLabel" style="font-size:0.85rem; font-weight:700; padding:6px 2px;">6倍</div>
+          </div>
+        </div>
         <div id="equipInputRows"></div>
         <div class="formula-note">
           最終攻撃 = floor((基礎攻撃 + 武器攻撃 + タリスマン攻撃 + 覚醒攻撃 + ルーン攻撃) × (1 + パッシブ攻撃% / 100))<br>
-          最終防御・最終Crtも同様（基礎 + 武器 + タリスマン + 覚醒 + ルーン）× パッシブ%です。<br>
+          最終防御・最終Crt・最終HPも同様（基礎 + 武器 + タリスマン + 覚醒 + ルーン）× パッシブ%です。<br>
+          ギルドバトルHP = 最終HP × (1 + 5 × GP% / 100)（GP100%で6倍、50%で3.5倍）。GPはHPのみに掛かります。<br>
           装備ステータスは素体最大値（覚醒・ルーンなし）です。覚醒値とルーンは実数値で手入力してください。<br>
           スキルは選択した装備スキルを使います。未装備・スキル未登録の場合はキャラ属性・威力100%です。
         </div>
@@ -1860,8 +1871,8 @@
         weaponId: "",
         talismanId: "",
         skillSource: "weapon",
-        awakeAtk: 0, awakeDef: 0, awakeCrt: 0,
-        runeAtk: 0, runeDef: 0, runeCrt: 0,
+        awakeAtk: 0, awakeDef: 0, awakeCrt: 0, awakeHp: 0,
+        runeAtk: 0, runeDef: 0, runeCrt: 0, runeHp: 0,
         equipAtkFlat: 0,
         equipAtkPct: 0,
         equipDefFlat: 0,
@@ -1893,6 +1904,8 @@
       out.awakeAtk = damageNum(raw.awakeAtk);
       out.awakeDef = damageNum(raw.awakeDef);
       out.awakeCrt = damageNum(raw.awakeCrt);
+      out.awakeHp = damageNum(raw.awakeHp);
+      out.runeHp = damageNum(raw.runeHp);
       // 旧 equipAtkFlat/equipDefFlat/equipCrt はルーン欄へ移行（新欄が無い場合のみ）
       out.runeAtk = raw.runeAtk === undefined ? out.equipAtkFlat : damageNum(raw.runeAtk);
       out.runeDef = raw.runeDef === undefined ? out.equipDefFlat : damageNum(raw.runeDef);
@@ -2010,6 +2023,18 @@
       });
       return { critTotal, nonCritTotal, counted };
     }
+    // GP（ギルドポイント）%（1〜100%、初期値100）。倍率 = 1 + 5 * GP% / 100（100%で6倍、50%で3.5倍）
+    function normalizeGuildBuffPct(raw) {
+      if (raw === undefined || raw === null || raw === "" || !Number.isFinite(Number(raw))) return 100;
+      return Math.min(100, Math.max(1, Number(raw)));
+    }
+    function guildHpMultiplier(buffPct) {
+      return 1 + 5 * normalizeGuildBuffPct(buffPct) / 100;
+    }
+    function calcGuildHp(finalHp, buffPct) {
+      if (finalHp === null || finalHp === undefined || !Number.isFinite(Number(finalHp))) return null;
+      return Math.floor(Number(finalHp) * guildHpMultiplier(buffPct));
+    }
     // === DAMAGE_PURE_FUNCTIONS_END ===
 
 
@@ -2047,11 +2072,11 @@
 
     function createDefaultSavedSlots() {
       return [
-        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
-        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
-        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
-        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() },
-        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings() }
+        { id: 0, name: "パーティ 1", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings(), guildBuffPct: 100 },
+        { id: 1, name: "パーティ 2", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings(), guildBuffPct: 100 },
+        { id: 2, name: "パーティ 3", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings(), guildBuffPct: 100 },
+        { id: 3, name: "パーティ 4", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings(), guildBuffPct: 100 },
+        { id: 4, name: "パーティ 5", party: [null, null, null, null, null], partyIds: null, baseStats: null, passiveToggles: createDefaultPassiveToggles(), damageSettings: createDefaultDamageSettings(), damageParams: createDefaultDamageParams(), raidSettings: createDefaultRaidSettings(), guildBuffPct: 100 }
       ];
     }
 
@@ -2069,6 +2094,7 @@
     let damageSettings = createDefaultDamageSettings();
     let damageParams = createDefaultDamageParams();
     let raidSettings = createDefaultRaidSettings();
+    let guildBuffPct = 100;
     let currentView = "percent";
     let isSignupMode = false;
     let currentUser = null;
@@ -2375,7 +2401,8 @@
           passiveToggles: normalizePassiveToggles(item.passiveToggles),
           damageSettings: normalizeDamageSettings(item.damageSettings),
           damageParams: normalizeDamageParams(item.damageParams),
-          raidSettings: normalizeRaidSettings(item.raidSettings)
+          raidSettings: normalizeRaidSettings(item.raidSettings),
+          guildBuffPct: normalizeGuildBuffPct(item.guildBuffPct)
         };
       });
     }
@@ -2525,6 +2552,7 @@
       damageSettings = createDefaultDamageSettings();
       damageParams = createDefaultDamageParams();
       raidSettings = createDefaultRaidSettings();
+      guildBuffPct = 100;
       savedSlots = createDefaultSavedSlots();
       for (let i = 0; i < 5; i++) {
         updateSlotCardUI(i);
@@ -2679,7 +2707,8 @@
           baseStats,
           damageSettings,
           damageParams,
-          raidSettings
+          raidSettings,
+          guildBuffPct
         }));
       } catch (e) { /* 保存失敗は無視 */ }
     }
@@ -2703,6 +2732,7 @@
         damageSettings = normalizeDamageSettings(s.damageSettings);
         damageParams = normalizeDamageParams(s.damageParams);
         raidSettings = normalizeRaidSettings(s.raidSettings);
+        guildBuffPct = normalizeGuildBuffPct(s.guildBuffPct);
         party.forEach((cIdx, i) => {
           if (cIdx === null) {
             baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
@@ -2758,8 +2788,8 @@
         legendEl.textContent = mode === "damage"
           ? (raidSettings.mode === "raid"
             ? "※ レイド: 防御側はレイドボス（曜日で種族・属性が変わります）"
-            : "※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御を計算）")
-          : "※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先）";
+            : `※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御・最終HPを計算） ／ 防御側ギルドHPは共通GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍（入力はステ/装備タブ）`)
+          : `※ キャラ列: 上=現在 / 下=比較先 ／ 数値: 現在合計 ／ ▲▼: 差（現在 − 比較先） ／ ギルドHPは現在・比較先とも共通GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍（入力はステ/装備タブ）`;
       }
 
       if (mode === "statCalc") renderStatInputRows();
@@ -3227,6 +3257,8 @@
         });
         return { ...mem, stats: { atk, hp, def, spd, sp, crt } };
       });
+      const savedBaseStats = Array.isArray(targetSlot.baseStats) ? targetSlot.baseStats : [];
+      const savedDamageSettings = normalizeDamageSettings(targetSlot.damageSettings);
 
       let html = `
         <div class="table-wrap">
@@ -3236,6 +3268,8 @@
                 <th>キャラ</th>
                 <th>攻撃</th>
                 <th>HP</th>
+                <th>現在ギルドHP<br><span style="font-weight:400;">GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍</span></th>
+                <th>比較先ギルドHP<br><span style="font-weight:400;">GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍</span></th>
                 <th>防御</th>
                 <th>素早</th>
                 <th>SP</th>
@@ -3260,11 +3294,20 @@
           return `${formatSignedPct(cur)}${diffHtml}`;
         }
 
+        const curGuildHpVal = calcGuildHp(finalStatsForSlot(baseStats[res.slot], damageSettings[res.slot], res.stats).finalHp, guildBuffPct);
+        const tgtGuildHpVal = savedMatch
+          ? calcGuildHp(finalStatsForSlot(savedBaseStats[savedMatch.slot] || {}, savedDamageSettings[savedMatch.slot], savedMatch.stats).finalHp, guildBuffPct)
+          : null;
+        const curGuildHp = curGuildHpVal === null ? "—" : curGuildHpVal.toLocaleString();
+        const tgtGuildHp = tgtGuildHpVal === null ? "—" : tgtGuildHpVal.toLocaleString();
+
         html += `
           <tr>
             ${renderComparePairCell(res.slot, res.chara, targetChara)}
             <td class="val-cell">${renderDiff(res.stats.atk, sStats.atk)}</td>
             <td class="val-cell">${renderDiff(res.stats.hp, sStats.hp)}</td>
+            <td class="val-cell" style="font-weight:700;">${curGuildHp}</td>
+            <td class="val-cell" style="font-weight:700;">${tgtGuildHp}</td>
             <td class="val-cell">${renderDiff(res.stats.def, sStats.def)}</td>
             <td class="val-cell">${renderDiff(res.stats.spd, sStats.spd)}</td>
             <td class="val-cell">${renderDiff(res.stats.sp, sStats.sp)}</td>
@@ -3358,9 +3401,24 @@
       return `攻${e.atk.toLocaleString()} 防${e.def.toLocaleString()} 早${e.spd.toLocaleString()} HP${e.hp.toLocaleString()} SP${e.sp.toLocaleString()} C${e.crt}${skill}`;
     }
 
+    function renderGuildBuffInputs() {
+      const input = document.getElementById("guildBuffInput");
+      if (input && document.activeElement !== input) input.value = guildBuffPct;
+      const label = document.getElementById("guildBuffMultiplierLabel");
+      if (label) label.textContent = `${guildHpMultiplier(guildBuffPct)}倍`;
+    }
+
+    window.updateGuildBuff = function(val) {
+      guildBuffPct = normalizeGuildBuffPct(val);
+      renderGuildBuffInputs();
+      recalculatePassives();
+      saveCurrentPartyState();
+    };
+
     function renderEquipInputRows() {
       const container = document.getElementById("equipInputRows");
       if (!container) return;
+      renderGuildBuffInputs();
       container.innerHTML = "";
       let any = false;
       for (let i = 0; i < 5; i++) {
@@ -3409,12 +3467,15 @@
             </div>
           </div>
           <div class="equip-grid">
+            ${numField("基礎HP", b.hp, `updateBaseStat(${i}, 'hp', this.value)`)}
             ${numField("基礎攻撃", b.atk, `updateBaseStat(${i}, 'atk', this.value)`)}
             ${numField("基礎防御", b.def, `updateBaseStat(${i}, 'def', this.value)`)}
             ${numField("基礎Crt", b.crt, `updateBaseStat(${i}, 'crt', this.value)`)}
+            ${numField("覚醒 HP", d.awakeHp, `updateDamageSetting(${i}, 'awakeHp', this.value)`)}
             ${numField("覚醒 攻撃", d.awakeAtk, `updateDamageSetting(${i}, 'awakeAtk', this.value)`)}
             ${numField("覚醒 防御", d.awakeDef, `updateDamageSetting(${i}, 'awakeDef', this.value)`)}
             ${numField("覚醒 Crt", d.awakeCrt, `updateDamageSetting(${i}, 'awakeCrt', this.value)`)}
+            ${numField("ルーン HP", d.runeHp, `updateDamageSetting(${i}, 'runeHp', this.value)`)}
             ${numField("ルーン 攻撃", d.runeAtk, `updateDamageSetting(${i}, 'runeAtk', this.value)`)}
             ${numField("ルーン 防御", d.runeDef, `updateDamageSetting(${i}, 'runeDef', this.value)`)}
             ${numField("ルーン Crt", d.runeCrt, `updateDamageSetting(${i}, 'runeCrt', this.value)`)}
@@ -3476,7 +3537,7 @@
       if (legendEl && currentView === "damage") {
         legendEl.textContent = isRaid
           ? "※ レイド: 防御側はレイドボス（曜日で種族・属性が変わります）"
-          : "※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御を計算）";
+          : `※ 防御側は比較対象枠の保存PT（保存側の基礎値・装備・パッシブON/OFFで最終防御・最終HPを計算） ／ 防御側ギルドHPは共通GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍（入力はステ/装備タブ）`;
       }
     }
 
@@ -3528,15 +3589,17 @@
       const d = setting || createDefaultDamageSetting();
       const weapon = findEquipment(equipmentData, d.weaponId);
       const talisman = findEquipment(equipmentData, d.talismanId);
-      const w = weapon || { atk: 0, def: 0, crt: 0 };
-      const t = talisman || { atk: 0, def: 0, crt: 0 };
+      const w = weapon || { atk: 0, def: 0, crt: 0, hp: 0 };
+      const t = talisman || { atk: 0, def: 0, crt: 0, hp: 0 };
       const atkSum = damageNum(base && base.atk) + w.atk + t.atk + damageNum(d.awakeAtk) + damageNum(d.runeAtk);
+      const hpSum = damageNum(base && base.hp) + damageNum(w.hp) + damageNum(t.hp) + damageNum(d.awakeHp) + damageNum(d.runeHp);
       const defSum = damageNum(base && base.def) + w.def + t.def + damageNum(d.awakeDef) + damageNum(d.runeDef);
       return {
         weapon, talisman,
         finalAtk: atkSum === 0 ? null : calcFinalStatWithEquipment(base && base.atk, w.atk, t.atk, d.awakeAtk, d.runeAtk, passiveStats.atk, d.equipAtkPct),
         finalDef: defSum === 0 ? null : calcFinalStatWithEquipment(base && base.def, w.def, t.def, d.awakeDef, d.runeDef, passiveStats.def, d.equipDefPct),
-        finalCrt: calcFinalStatWithEquipment(base && base.crt, w.crt, t.crt, d.awakeCrt, d.runeCrt, passiveStats.crt, 0)
+        finalCrt: calcFinalStatWithEquipment(base && base.crt, w.crt, t.crt, d.awakeCrt, d.runeCrt, passiveStats.crt, 0),
+        finalHp: hpSum === 0 ? null : calcFinalStatWithEquipment(base && base.hp, w.hp, t.hp, d.awakeHp, d.runeHp, passiveStats.hp, 0)
       };
     }
 
@@ -3547,6 +3610,8 @@
             <thead>
               <tr>
                 <th>キャラ</th>
+                <th>最終HP</th>
+                <th>ギルドHP<br><span style="font-weight:400;">GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍</span></th>
                 <th>最終攻撃</th>
                 <th>最終防御</th>
                 <th>最終Crt</th>
@@ -3562,11 +3627,16 @@
         const finalAtk = fs.finalAtk === null ? "—" : fs.finalAtk.toLocaleString();
         const finalDef = fs.finalDef === null ? "—" : fs.finalDef.toLocaleString();
         const finalCrt = fs.finalCrt.toLocaleString();
+        const finalHp = fs.finalHp === null ? "—" : fs.finalHp.toLocaleString();
+        const guildHpVal = calcGuildHp(fs.finalHp, guildBuffPct);
+        const guildHp = guildHpVal === null ? "—" : guildHpVal.toLocaleString();
         const skill = resolveSkill(d, fs.weapon, fs.talisman, res.chara.element, resolveCharaSkills(res.chara));
         const skillElem = skill.element || "属性不明";
         html += `
           <tr>
             ${renderCharaNameCell(res.slot, res.chara)}
+            <td class="val-cell">${finalHp}</td>
+            <td class="val-cell" style="font-weight:700;">${guildHp}</td>
             <td class="val-cell">${finalAtk}</td>
             <td class="val-cell">${finalDef}</td>
             <td class="val-cell">${finalCrt}</td>
@@ -3662,14 +3732,17 @@
       const savedBaseStats = Array.isArray(targetSlot.baseStats) ? targetSlot.baseStats : [];
       const savedDamageSettings = normalizeDamageSettings(targetSlot.damageSettings);
       const defenders = savedActive.map((mem) => {
-        let defPct = 0;
+        let defPct = 0, hpPct = 0;
         savedActive.forEach((other) => {
-          defPct += sumApplicableStats(other.chara, mem.chara, other.slot, savedToggles).def;
+          const got = sumApplicableStats(other.chara, mem.chara, other.slot, savedToggles);
+          defPct += got.def;
+          hpPct += got.hp;
         });
         const sb = savedBaseStats[mem.slot] || {};
         const sd = savedDamageSettings[mem.slot];
-        const finalDef = finalStatsForSlot({ def: parseNum(sb.def) }, sd, { atk: 0, def: defPct, crt: 0 }).finalDef;
-        return { ...mem, finalDef };
+        const fs = finalStatsForSlot(sb, sd, { atk: 0, def: defPct, crt: 0, hp: hpPct });
+        const guildHp = calcGuildHp(fs.finalHp, guildBuffPct);
+        return { ...mem, finalDef: fs.finalDef, finalHp: fs.finalHp, guildHp };
       });
 
       let html = `
@@ -3678,7 +3751,7 @@
             <thead>
               <tr>
                 <th>攻撃側 \\ 防御側</th>
-                ${defenders.map((df) => `<th title="${escapeAttr(df.chara.name)}">${escapeHtml(df.chara.name)}<span class="damage-cell-sub">最終防御 ${df.finalDef === null ? "—" : df.finalDef.toLocaleString()}</span></th>`).join("")}
+                ${defenders.map((df) => `<th title="${escapeAttr(df.chara.name)}">${escapeHtml(df.chara.name)}<span class="damage-cell-sub">最終防御 ${df.finalDef === null ? "—" : df.finalDef.toLocaleString()} / 最終HP ${df.finalHp === null ? "—" : df.finalHp.toLocaleString()} / ギルドHP ${df.guildHp === null ? "—" : df.guildHp.toLocaleString()}（GP${guildBuffPct}%・${guildHpMultiplier(guildBuffPct)}倍）</span></th>`).join("")}
               </tr>
             </thead>
             <tbody>
@@ -3938,7 +4011,8 @@
         passiveToggles: JSON.parse(JSON.stringify(passiveToggles)),
         damageSettings: JSON.parse(JSON.stringify(damageSettings)),
         damageParams: JSON.parse(JSON.stringify(damageParams)),
-        raidSettings: JSON.parse(JSON.stringify(raidSettings))
+        raidSettings: JSON.parse(JSON.stringify(raidSettings)),
+        guildBuffPct
       };
 
       closeModal("saveModal");
@@ -3991,6 +4065,7 @@
       damageSettings = normalizeDamageSettings(target.damageSettings);
       damageParams = normalizeDamageParams(target.damageParams);
       raidSettings = normalizeRaidSettings(target.raidSettings);
+      guildBuffPct = normalizeGuildBuffPct(target.guildBuffPct);
       missingSlots.forEach((i) => {
         baseStats[i] = { atk: 0, hp: 0, def: 0, spd: 0, sp: 0, crt: 0 };
         passiveToggles[i] = [true, true];
@@ -4026,6 +4101,7 @@
       damageSettings = createDefaultDamageSettings();
       damageParams = createDefaultDamageParams();
       raidSettings = createDefaultRaidSettings();
+      guildBuffPct = 100;
       for (let i = 0; i < 5; i++) updateSlotCardUI(i);
       updateAllSelects();
       if (currentView === "statCalc") renderStatInputRows();
